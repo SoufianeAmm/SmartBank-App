@@ -14,6 +14,10 @@ public interface CustomerClient {
     @GetMapping("/api/customers/{id}")
     CustomerSummary getCustomer(@PathVariable("id") Long id);
 
+    /** Profil du client correspondant au JWT propagé (utilisateur connecté). */
+    @GetMapping("/api/customers/me")
+    CustomerSummary me();
+
     record CustomerSummary(Long id, String firstName, String lastName, String email) {
     }
 }
