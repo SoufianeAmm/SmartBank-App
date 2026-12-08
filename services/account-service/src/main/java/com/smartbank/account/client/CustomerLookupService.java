@@ -40,6 +40,27 @@ public class CustomerLookupService {
         }
     }
 
+    /** Client correspondant à l'utilisateur connecté (JWT propagé par Feign). */
+    @CircuitBreaker(name = "customer-service", fallbackMethod = "currentCustomerDown")
+    @Retry(name = "customer-service")
+    public CustomerClient.CustomerSummary currentCustomer() {
+        try {
+            return customerClient.me();
+        } catch (FeignException.NotFound e) {
+            throw new ResourceNotFoundException("Profil client", "utilisateur connecté");
+        }
+    }
+
+    @SuppressWarnings("unused")
+    private CustomerClient.CustomerSummary currentCustomerDown(Throwable cause) {
+        if (cause instanceof ResourceNotFoundException notFound) {
+            throw notFound;
+        }
+        log.warn("customer-service indisponible (profil courant) : {}", cause.toString());
+        throw new BusinessException("CUSTOMER_SERVICE_UNAVAILABLE",
+                "Impossible de vérifier le client pour le moment, réessayez plus tard");
+    }
+
     @SuppressWarnings("unused")
     private CustomerClient.CustomerSummary customerServiceDown(Long customerId, Throwable cause) {
         if (cause instanceof ResourceNotFoundException notFound) {
