@@ -1,10 +1,12 @@
 package com.smartbank.customer.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -22,6 +24,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.smartbank.common.security.SmartbankSecurityAutoConfiguration;
+import com.smartbank.common.web.ResourceNotFoundException;
 import com.smartbank.common.web.SmartbankWebAutoConfiguration;
 import com.smartbank.customer.service.CustomerService;
 import com.smartbank.customer.web.dto.CustomerResponse;
@@ -78,5 +81,47 @@ class CustomerControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.errors.email").exists());
+    }
+
+    @Test
+    void meReturnsProfileOfConnectedUser() throws Exception {
+        when(service.findByKeycloakUserId("kc-1")).thenReturn(new CustomerResponse(1L, "Sara", "Alaoui",
+                "sara@mail.com", "AB123456", null, null, null, Instant.now()));
+
+        mvc.perform(get("/api/customers/me")
+                        .with(jwt().jwt(j -> j.subject("kc-1"))
+                                .authorities(new SimpleGrantedAuthority("ROLE_CLIENT"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("sara@mail.com"));
+    }
+
+    @Test
+    void meWithoutProfileReturns404() throws Exception {
+        when(service.findByKeycloakUserId("kc-2")).thenThrow(new ResourceNotFoundException("Profil client", "kc-2"));
+
+        mvc.perform(get("/api/customers/me")
+                        .with(jwt().jwt(j -> j.subject("kc-2"))
+                                .authorities(new SimpleGrantedAuthority("ROLE_CLIENT"))))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+    }
+
+    @Test
+    void clientCannotListCustomers() throws Exception {
+        mvc.perform(get("/api/customers").param("q", "alaoui")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_CLIENT"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void agentCanLinkKeycloakUser() throws Exception {
+        when(service.linkKeycloakUser(eq(1L), eq("kc-1"))).thenReturn(new CustomerResponse(1L, "Sara", "Alaoui",
+                "sara@mail.com", "AB123456", null, null, null, Instant.now()));
+
+        mvc.perform(put("/api/customers/1/keycloak-user")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_AGENT")))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"keycloakUserId\":\"kc-1\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1));
     }
 }

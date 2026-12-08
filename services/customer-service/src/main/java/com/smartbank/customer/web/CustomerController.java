@@ -15,11 +15,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.smartbank.customer.service.CustomerService;
 import com.smartbank.customer.web.dto.CustomerRequest;
 import com.smartbank.customer.web.dto.CustomerResponse;
+import com.smartbank.customer.web.dto.KeycloakLinkRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -46,9 +48,10 @@ public class CustomerController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('AGENT','ADMIN')")
-    @Operation(summary = "Lister les clients (paginé)")
-    public Page<CustomerResponse> findAll(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
-        return service.findAll(pageable);
+    @Operation(summary = "Lister / rechercher les clients (paginé, q = nom, email ou CIN)")
+    public Page<CustomerResponse> findAll(@RequestParam(required = false) String q,
+            @PageableDefault(size = 20, sort = "id") Pageable pageable) {
+        return service.search(q, pageable);
     }
 
     @GetMapping("/me")
@@ -69,5 +72,12 @@ public class CustomerController {
     @Operation(summary = "Modifier un client")
     public CustomerResponse update(@PathVariable Long id, @Valid @RequestBody CustomerRequest request) {
         return service.update(id, request);
+    }
+
+    @PutMapping("/{id}/keycloak-user")
+    @PreAuthorize("hasAnyRole('AGENT','ADMIN')")
+    @Operation(summary = "Relier un client à son utilisateur Keycloak")
+    public CustomerResponse linkKeycloakUser(@PathVariable Long id, @Valid @RequestBody KeycloakLinkRequest request) {
+        return service.linkKeycloakUser(id, request.keycloakUserId());
     }
 }
