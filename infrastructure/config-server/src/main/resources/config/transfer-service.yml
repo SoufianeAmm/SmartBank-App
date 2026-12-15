@@ -4,16 +4,40 @@ server:
 smartbank:
   db-name: transfer_db
   transfers:
-    # Règles de cohérence (à utiliser dans les contrôles de virement)
+    # Contrôles de cohérence appliqués avant chaque virement (TransferProperties)
     max-amount-per-transfer: 50000
     daily-limit: 100000
+    currency: MAD
+
+spring:
+  cloud:
+    openfeign:
+      client:
+        config:
+          # Débit/crédit : opérations courtes, on échoue vite pour laisser le Retry agir
+          # (3 essais x 3 s max) sans dépasser le timeout de 10 s de la gateway.
+          account-service:
+            connect-timeout: 1000
+            read-timeout: 3000
 
 resilience4j:
   circuitbreaker:
+    configs:
+      default:
+        # Un refus métier (solde insuffisant, compte inexistant...) n'est pas une panne d'account-service
+        ignore-exceptions:
+          - com.smartbank.common.web.ResourceNotFoundException
+          - com.smartbank.common.web.BusinessException
     instances:
       account-service:
         base-config: default
   retry:
+    configs:
+      default:
+        ignore-exceptions:
+          - com.smartbank.common.web.ResourceNotFoundException
+          - com.smartbank.common.web.BusinessException
     instances:
       account-service:
         base-config: default
+        wait-duration: 300ms

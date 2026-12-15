@@ -12,3 +12,9 @@ spring:
 eureka:
   client:
     enabled: false
+
+smartbank:
+  transfers:
+    max-amount-per-transfer: 50000
+    daily-limit: 100000
+    currency: MAD
