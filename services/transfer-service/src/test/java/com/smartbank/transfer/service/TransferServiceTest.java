@@ -13,7 +13,7 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
-import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -56,7 +56,7 @@ class TransferServiceTest {
     @BeforeEach
     void setUp() {
         TransferProperties props = new TransferProperties(new BigDecimal("50000"), new BigDecimal("100000"), "MAD");
-        Clock clock = Clock.fixed(Instant.parse("2026-12-13T10:00:00Z"), ZoneId.of("Africa/Casablanca"));
+        Clock clock = Clock.fixed(Instant.parse("2026-12-13T10:00:00Z"), ZoneOffset.ofHours(1));
         service = new TransferService(repository, accounts, events, props, clock);
     }
 
@@ -165,7 +165,7 @@ class TransferServiceTest {
 
         service.initiate(request("10"), "key-1", USER);
 
-        // 13/12/2026 00:00 à Casablanca (UTC+1) = 12/12/2026 23:00 UTC
+        // 13/12/2026 00:00 en UTC+1 = 12/12/2026 23:00 UTC (offset fixe : ne dépend pas de la base tz du JDK)
         verify(repository).sumAmountSince(eq(SOURCE), eq(Instant.parse("2026-12-12T23:00:00Z")), any());
     }
 
