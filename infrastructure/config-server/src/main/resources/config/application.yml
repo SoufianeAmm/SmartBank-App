@@ -68,18 +68,14 @@ resilience4j:
         wait-duration-in-open-state: 10s
         permitted-number-of-calls-in-half-open-state: 3
         register-health-indicator: true
-        # Une erreur métier (404, solde insuffisant...) n'est pas une panne du service distant
-        ignore-exceptions:
-          - com.smartbank.common.web.ResourceNotFoundException
-          - com.smartbank.common.web.BusinessException
+        # ignore-exceptions (erreurs métier) : défini dans le fichier de chaque service qui utilise
+        # Resilience4J (account, transfer, loan). PAS ici : la gateway, qui lit aussi ce fichier,
+        # n'a pas les classes com.smartbank.common.* et refuserait de démarrer.
   retry:
     configs:
       default:
         max-attempts: 3
         wait-duration: 500ms
-        ignore-exceptions:
-          - com.smartbank.common.web.ResourceNotFoundException
-          - com.smartbank.common.web.BusinessException
 
 management:
   endpoints:
