@@ -1,84 +1,19 @@
 import { Routes } from '@angular/router';
 
 import { roleGuard } from './core/auth/role.guard';
-import { Shell } from './core/layout/shell';
 
-/**
- * Routing centralisé (lead frontend Adam).
- *
- * Convention pour les équipes :
- *   { path: 'mon-ecran', canActivate: [roleGuard], loadComponent: ..., data: { roles: [...], title: '...' } }
- * - canActivate: [roleGuard] est OBLIGATOIRE sur chaque route : les guards ne sont pas hérités,
- *   le rôle demandé est vérifié via data.roles (sans data.roles = simple exigence de connexion) ;
- * - loadComponent garde le bundle initial léger (lazy loading) ;
- * - data.team alimente la page d'attente (placeholder) tant que l'écran n'est pas livré.
- */
 export const routes: Routes = [
   {
     path: '',
-    component: Shell,
     canActivate: [roleGuard],
-    children: [
-      {
-        path: '',
-        canActivate: [roleGuard],
-        loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
-        title: 'Tableau de bord — SmartBank',
-      },
-      {
-        // Écran de notification-service (Adam) — entièrement fonctionnel.
-        path: 'notifications',
-        canActivate: [roleGuard],
-        loadComponent: () =>
-          import('./features/notifications/notifications').then((m) => m.Notifications),
-        title: 'Mes notifications — SmartBank',
-      },
-      {
-        path: 'accounts',
-        canActivate: [roleGuard],
-        data: { roles: ['CLIENT'], label: 'Mes comptes', team: 'account-service (Ahmed)' },
-        loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.Placeholder),
-        title: 'Mes comptes — SmartBank',
-      },
-      {
-        path: 'transfers',
-        canActivate: [roleGuard],
-        data: { roles: ['CLIENT'], label: 'Virements', team: 'transfer-service (Soufiane)' },
-        loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.Placeholder),
-        title: 'Virements — SmartBank',
-      },
-      {
-        path: 'transactions',
-        canActivate: [roleGuard],
-        data: { roles: ['CLIENT'], label: 'Relevés', team: 'transaction-service (Youssef)' },
-        loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.Placeholder),
-        title: 'Relevés — SmartBank',
-      },
-      {
-        path: 'loans',
-        canActivate: [roleGuard],
-        data: { roles: ['CLIENT'], label: 'Crédits', team: 'loan-service (Mohamed Amine)' },
-        loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.Placeholder),
-        title: 'Crédits — SmartBank',
-      },
-      {
-        path: 'customers',
-        canActivate: [roleGuard],
-        data: { roles: ['AGENT', 'ADMIN'], label: 'Clients', team: 'customer-service (Ahmed)' },
-        loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.Placeholder),
-        title: 'Clients — SmartBank',
-      },
-    ],
+    loadComponent: () => import('./features/home/home').then((m) => m.Home),
   },
+  // Exemples de routes à créer par chaque équipe :
+  // { path: 'accounts',  canActivate: [roleGuard], data: { roles: ['CLIENT'] }, loadComponent: ... },
+  // { path: 'customers', canActivate: [roleGuard], data: { roles: ['AGENT', 'ADMIN'] }, loadComponent: ... },
   {
     path: 'forbidden',
     loadComponent: () => import('./features/forbidden/forbidden').then((m) => m.Forbidden),
-    title: 'Accès refusé — SmartBank',
   },
   { path: '**', redirectTo: '' },
 ];
