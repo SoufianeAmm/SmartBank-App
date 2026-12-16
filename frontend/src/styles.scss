@@ -1,1 +1,243 @@
-/* You can add global styles to this file, and also import other style files */
+/* =====================================================================
+   SmartBank — système de design global (lead frontend Adam)
+   Palette, typographie et composants partagés pour garantir la cohérence
+   visuelle de tous les écrans (règle README : "Adam assure la cohérence
+   globale"). Les composants utilisent ces classes plutôt que de redéfinir
+   leurs propres styles.
+   ===================================================================== */
+
+:root {
+  /* Palette — bleu institutionnel + accents */
+  --color-primary: #1e3a5f;
+  --color-primary-soft: #e8eef6;
+  --color-accent: #2e7d32;
+  --color-danger: #b3261e;
+  --color-surface: #ffffff;
+  --color-background: #f4f6f9;
+  --color-muted: #eef1f5;
+  --color-border: #dbe1ea;
+  --color-text: #1f2933;
+  --color-text-muted: #64748b;
+
+  /* Typographie */
+  --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Rayons et ombres */
+  --radius: 12px;
+  --shadow: 0 1px 3px rgb(15 23 42 / 8%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+h1 {
+  font-size: 24px;
+  margin: 0 0 8px;
+}
+
+h2,
+h3 {
+  color: var(--color-primary);
+}
+
+a {
+  color: var(--color-primary);
+}
+
+code {
+  background: var(--color-muted);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 13px;
+}
+
+/* ---------- Layout de page ---------- */
+
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* ---------- Cartes ---------- */
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-text-muted);
+  }
+}
+
+.card-link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-decoration: none;
+  color: inherit;
+  border-top: 3px solid var(--color-primary);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgb(15 23 42 / 12%);
+  }
+}
+
+.card-cta {
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.placeholder-card {
+  margin-top: 16px;
+}
+
+/* ---------- Panneaux ---------- */
+
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+/* ---------- Badges et étiquettes ---------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tag-alert {
+  background: #fdecea;
+  color: var(--color-danger);
+}
+
+/* ---------- Boutons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--color-muted);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: #2a4d7c;
+  }
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+
+  &:hover:not(:disabled) {
+    background: var(--color-muted);
+    color: var(--color-text);
+  }
+}
+
+.btn-small {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+/* ---------- Textes divers ---------- */
+
+.empty {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  padding: 12px 0;
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: 14px;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.link {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
