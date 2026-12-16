@@ -1,0 +1,28 @@
+<header class="topbar">
+  <a routerLink="/" class="brand">SmartBank</a>
+  <nav>
+    @for (item of visibleNavItems; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+      >
+        {{ item.label }}
+        @if (item.path === 'notifications' && unread.count() > 0) {
+          <span class="badge">{{ unread.count() }}</span>
+        }
+      </a>
+    }
+  </nav>
+  <span class="spacer"></span>
+  <span class="user">{{ auth.username }}</span>
+  <button type="button" class="btn btn-ghost" (click)="auth.logout()">Déconnexion</button>
+</header>
+
+<main class="content">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  SmartBank — plateforme de démonstration pédagogique (aucune transaction réelle).
+</footer>

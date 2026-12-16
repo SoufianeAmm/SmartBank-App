@@ -11,3 +11,28 @@ spring:
     # Mailpit (faux serveur SMTP) : interface web sur http://localhost:8025
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        # Une erreur métier (404, profil inconnu...) n'est pas une panne du service distant
+        ignore-exceptions:
+          - com.smartbank.common.web.ResourceNotFoundException
+          - com.smartbank.common.web.BusinessException
+    instances:
+      customer-service:
+        base-config: default
+      account-service:
+        base-config: default
+  retry:
+    configs:
+      default:
+        ignore-exceptions:
+          - com.smartbank.common.web.ResourceNotFoundException
+          - com.smartbank.common.web.BusinessException
+    instances:
+      customer-service:
+        base-config: default
+      account-service:
+        base-config: default

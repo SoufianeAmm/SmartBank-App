@@ -25,3 +25,30 @@ export interface Customer {
 }
 
 export type CustomerRequest = Omit<Customer, 'id' | 'createdAt'> & { keycloakUserId?: string };
+
+/** Types de notifications renvoyés par notification-service (NotificationType côté Java). */
+export type NotificationType =
+  | 'WELCOME'
+  | 'ACCOUNT_CREATED'
+  | 'TRANSFER_COMPLETED'
+  | 'TRANSFER_FAILED'
+  | 'LOAN_DECIDED'
+  | 'STATEMENT_GENERATED';
+
+/** Notification du client connecté (GET /api/notifications/me). */
+export interface Notification {
+  id: number;
+  type: NotificationType;
+  title: string;
+  message: string;
+  reference?: string | null;
+  iban?: string | null;
+  read: boolean;
+  emailSent: boolean;
+  occurredAt: string;
+}
+
+/** Compteur de notifications non lues (GET /api/notifications/me/unread-count). */
+export interface UnreadCount {
+  count: number;
+}

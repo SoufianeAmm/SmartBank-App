@@ -1,0 +1,63 @@
+<section class="page">
+  <h1>Tableau de bord</h1>
+  <p class="subtitle">Bienvenue {{ auth.fullName }} — rôle : {{ auth.roles.join(', ') || 'aucun' }}</p>
+
+  @if (auth.hasRole('CLIENT')) {
+    <div class="card-grid">
+      @for (card of clientCards; track card.label) {
+        <a [routerLink]="card.link" class="card card-link">
+          <h3>{{ card.label }}</h3>
+          <p>{{ card.description }}</p>
+          <span class="card-cta">Ouvrir</span>
+        </a>
+      }
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Dernières notifications</h2>
+        @if (unread.count() > 0) {
+          <span class="badge">{{ unread.count() }} non lue(s)</span>
+        }
+        <a routerLink="/notifications" class="link">Tout voir</a>
+      </div>
+
+      @if (recentNotifications.length === 0) {
+        <p class="empty">
+          Aucune notification pour le moment. Les événements (compte créé, virement effectué...)
+          apparaîtront ici dès leur traitement.
+        </p>
+      } @else {
+        <ul class="notif-list">
+          @for (n of recentNotifications; track n.id) {
+            <li [class.unread]="!n.read">
+              <div class="notif-main">
+                <span class="notif-title">{{ n.title }}</span>
+                <span class="tag">{{ typeLabel(n.type) }}</span>
+              </div>
+              <span class="notif-message">{{ n.message }}</span>
+              <time>{{ n.occurredAt | date: 'dd/MM/yyyy HH:mm' }}</time>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  @if (auth.hasRole('AGENT', 'ADMIN')) {
+    <div class="card-grid">
+      @for (card of staffCards; track card.label) {
+        <a [routerLink]="card.link" class="card card-link">
+          <h3>{{ card.label }}</h3>
+          <p>{{ card.description }}</p>
+          <span class="card-cta">Ouvrir</span>
+        </a>
+      }
+    </div>
+    <p class="hint">
+      Les écrans back-office (comptes clients, décisions de crédit, relevés batch) sont en cours de
+      réalisation par les équipes des microservices concernés — les routes et le squelette sont déjà
+      prêts dans <code>app.routes.ts</code>.
+    </p>
+  }
+</section>

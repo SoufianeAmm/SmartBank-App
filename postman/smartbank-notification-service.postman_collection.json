@@ -1,0 +1,152 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-0000-4000-8000-notification001",
+		"name": "SmartBank - notification-service (Adam)",
+		"description": "Requêtes Postman de notification-service.\n\nPrérequis : infra démarrée (`docker compose up -d`), notification-service lancé (port 8086 via la gateway 8080), Keycloak realm `smartbank` importé.\n\nOrdre conseillé :\n1. « 00 - Obtenir un token (client1) » : stocke automatiquement `token` (script de test).\n2. « 01 - Mes notifications » : liste paginée du client connecté (endpoint du contrat README).\n3. « 02 - Compteur de non-lues » : badge du frontend.\n4. « 03 - Marquer comme lue » : idempotent, 404 si la notification appartient à un autre client.\n5. « 04 - Sans token » : vérifie la sécurité (401 attendu).\n\nNB : les notifications sont créées par les événements Kafka (customer.created, account.created, transfer.completed/failed, loan.decided, statement.generated). Avec client1, commencez par créer un client puis un compte pour générer du contenu. Les emails partent dans Mailpit : http://localhost:8025.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "keycloakUrl",
+			"value": "http://localhost:8180",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "00 - Obtenir un token (client1)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"const body = pm.response.json();",
+							"pm.test('Token obtenu', () => pm.expect(body.access_token).to.exist);",
+							"if (body.access_token) {",
+							"    pm.collectionVariables.set('token', body.access_token);",
+							"}"
+						]
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{ "key": "grant_type", "value": "password" },
+						{ "key": "client_id", "value": "smartbank-frontend" },
+						{ "key": "username", "value": "client1" },
+						{ "key": "password", "value": "client1" }
+					]
+				},
+				"url": {
+					"raw": "{{keycloakUrl}}/realms/smartbank/protocol/openid-connect/token",
+					"host": ["{{keycloakUrl}}"],
+					"path": ["realms", "smartbank", "protocol", "openid-connect", "token"]
+				},
+				"description": "Mot de passe Keycloak (flux direct, pour les tests). Le token est stocké dans la variable de collection `token` et réutilisé par toutes les requêtes suivantes."
+			}
+		},
+		{
+			"name": "01 - Mes notifications (paginé)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/notifications/me?page=0&size=10",
+					"host": ["{{baseUrl}}"],
+					"path": ["api", "notifications", "me"],
+					"query": [
+						{ "key": "page", "value": "0" },
+						{ "key": "size", "value": "10" }
+					]
+				},
+				"description": "Endpoint du contrat README. Recherche par customerId OU par les IBANs du client connecté (résolus via customer-service et account-service). Format de page Spring Data : { content, page: { size, number, totalElements, totalPages } }."
+			}
+		},
+		{
+			"name": "02 - Compteur de notifications non lues",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/notifications/me/unread-count",
+					"host": ["{{baseUrl}}"],
+					"path": ["api", "notifications", "me", "unread-count"]
+				},
+				"description": "Compteur affiché dans le badge du frontend. Réponse : { \"count\": 3 }."
+			}
+		},
+		{
+			"name": "03 - Marquer une notification comme lue",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/notifications/1/read",
+					"host": ["{{baseUrl}}"],
+					"path": ["api", "notifications", "1", "read"]
+				},
+				"description": "Idempotent : renvoie la notification même si elle est déjà lue. 404 si la notification n'existe pas ou n'appartient pas à l'appelant. Remplacer 1 par un identifiant renvoyé par « 01 »."
+			}
+		},
+		{
+			"name": "04 - Sans token (401 attendu)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('401 sans token', () => pm.expect(pm.response.code).to.eql(401));"
+						]
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/notifications/me",
+					"host": ["{{baseUrl}}"],
+					"path": ["api", "notifications", "me"]
+				},
+				"description": "Vérification de sécurité : l'API exige un JWT Keycloak valide."
+			}
+		}
+	]
+}
