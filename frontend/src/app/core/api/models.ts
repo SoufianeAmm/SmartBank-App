@@ -52,3 +52,57 @@ export interface Notification {
 export interface UnreadCount {
   count: number;
 }
+
+/** Compte du client connecté (GET /api/accounts/me, account-service). */
+export interface Account {
+  id: number;
+  iban: string;
+  customerId: number;
+  type: 'CURRENT' | 'SAVINGS';
+  status: 'ACTIVE' | 'BLOCKED' | 'CLOSED';
+  balance: number;
+  currency: string;
+  createdAt: string;
+}
+
+/**
+ * États de la saga de virement (transfer-service) :
+ * PENDING → DEBITED → COMPLETED, ou FAILED (refus avant débit),
+ * ou COMPENSATING → COMPENSATED (débit fait puis remboursé car le crédit a échoué).
+ */
+export type TransferStatus =
+  | 'PENDING'
+  | 'DEBITED'
+  | 'COMPLETED'
+  | 'FAILED'
+  | 'COMPENSATING'
+  | 'COMPENSATED';
+
+/** Corps de POST /api/transfers (l'Idempotency-Key part en en-tête). */
+export interface TransferRequest {
+  sourceIban: string;
+  targetIban: string;
+  amount: number;
+  label?: string;
+}
+
+/** Virement (201 / 202 de POST /api/transfers, GET /api/transfers/me et /{id}). */
+export interface Transfer {
+  id: string;
+  sourceIban: string;
+  targetIban: string;
+  amount: number;
+  currency: string;
+  label?: string | null;
+  status: TransferStatus;
+  failureCode?: string | null;
+  failureReason?: string | null;
+  createdAt: string;
+  updatedAt?: string | null;
+}
+
+/** 422 de POST /api/transfers : ProblemDetail + id et état final du virement refusé. */
+export interface TransferProblem extends ApiError {
+  transferId?: string;
+  transferStatus?: TransferStatus;
+}

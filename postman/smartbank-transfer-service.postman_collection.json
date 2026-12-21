@@ -1,0 +1,1001 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-0000-4000-8000-transfer00001",
+    "name": "SmartBank - transfer-service (Soufiane)",
+    "description": "Requêtes Postman de transfer-service.\n\nPrérequis : infra démarrée (`docker compose up -d`), config-server, discovery, customer-, account- et transfer-service lancés, gateway sur 8080, Keycloak realm `smartbank` importé.\n\nOrdre conseillé : lancer le dossier « 0 - Préparation » une fois (tokens, comptes de test), puis « 1 - Virements » et « 2 - Consultation » dans l'ordre (Runner Postman possible).\n\nLes tokens expirent après 5 minutes : relancer 00 et 01 si une requête renvoie 401.\n\nÉvénements Kafka publiés : smartbank.transfer.completed et smartbank.transfer.failed (notifications côté notification-service).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "keycloakUrl",
+      "value": "http://localhost:8180",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "agentToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "beneficiaryCustomerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sourceIban",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "targetIban",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idempotencyKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "transferId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "benefNationalId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "benefEmail",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "0 - Préparation (une seule fois)",
+      "item": [
+        {
+          "name": "00 - Token agent (agent1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Token obtenu', () => pm.expect(body.access_token).to.exist);",
+                  "if (body.access_token) {",
+                  "    pm.collectionVariables.set('agentToken', body.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "smartbank-frontend"
+                },
+                {
+                  "key": "username",
+                  "value": "agent1"
+                },
+                {
+                  "key": "password",
+                  "value": "agent1"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{keycloakUrl}}/realms/smartbank/protocol/openid-connect/token",
+              "host": [
+                "{{keycloakUrl}}"
+              ],
+              "path": [
+                "realms",
+                "smartbank",
+                "protocol",
+                "openid-connect",
+                "token"
+              ]
+            },
+            "description": "Token de agent1 (flux direct, pour les tests), stocké dans la variable `agentToken`."
+          }
+        },
+        {
+          "name": "01 - Token client (client1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Token obtenu', () => pm.expect(body.access_token).to.exist);",
+                  "if (body.access_token) {",
+                  "    pm.collectionVariables.set('token', body.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "smartbank-frontend"
+                },
+                {
+                  "key": "username",
+                  "value": "client1"
+                },
+                {
+                  "key": "password",
+                  "value": "client1"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{keycloakUrl}}/realms/smartbank/protocol/openid-connect/token",
+              "host": [
+                "{{keycloakUrl}}"
+              ],
+              "path": [
+                "realms",
+                "smartbank",
+                "protocol",
+                "openid-connect",
+                "token"
+              ]
+            },
+            "description": "Token de client1 (flux direct, pour les tests), stocké dans la variable `token`."
+          }
+        },
+        {
+          "name": "02 - Profil client de client1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Profil client trouvé', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('customerId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "customers",
+                "me"
+              ]
+            },
+            "description": "Récupère le customerId de client1.\n\nSi 404 : client1 n'a pas encore de profil client. Créez-le avec l'agent (POST /api/customers en mettant le `sub` du token client1 dans `keycloakUserId`), puis relancez cette requête."
+          }
+        },
+        {
+          "name": "03 - Créer un client bénéficiaire (agent)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const n = Math.floor(100000 + Math.random() * 900000);",
+                  "pm.collectionVariables.set('benefNationalId', 'BE' + n);",
+                  "pm.collectionVariables.set('benefEmail', 'benef' + n + '@demo.smartbank');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('beneficiaryCustomerId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "customers"
+              ]
+            },
+            "description": "Client fictif qui recevra les virements. CIN et email générés à chaque envoi.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Yasmine\",\n  \"lastName\": \"Bénéficiaire\",\n  \"email\": \"{{benefEmail}}\",\n  \"nationalId\": \"{{benefNationalId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "04 - Ouvrir le compte source de client1 (agent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('sourceIban', pm.response.json().iban);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            },
+            "description": "Compte courant de client1 avec un dépôt initial de 1000 MAD.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customerId}},\n  \"type\": \"CURRENT\",\n  \"initialDeposit\": 1000.0\n}"
+            }
+          }
+        },
+        {
+          "name": "05 - Ouvrir le compte bénéficiaire (agent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('targetIban', pm.response.json().iban);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            },
+            "description": "Compte du bénéficiaire, solde 0.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{beneficiaryCustomerId}},\n  \"type\": \"CURRENT\",\n  \"initialDeposit\": 0\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1 - Virements",
+      "item": [
+        {
+          "name": "10 - Effectuer un virement (201 COMPLETED)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('idempotencyKey', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const t = pm.response.json();",
+                  "pm.test('Statut COMPLETED', () => pm.expect(t.status).to.eql('COMPLETED'));",
+                  "pm.collectionVariables.set('transferId', t.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers"
+              ]
+            },
+            "description": "Débit du compte source puis crédit du compte cible. Une nouvelle Idempotency-Key (UUID) est générée à chaque envoi de cette requête.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceIban\": \"{{sourceIban}}\",\n  \"targetIban\": \"{{targetIban}}\",\n  \"amount\": 150.25,\n  \"label\": \"Loyer décembre\"\n}"
+            }
+          }
+        },
+        {
+          "name": "11 - Rejouer la même demande (idempotence)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Même virement', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('transferId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers"
+              ]
+            },
+            "description": "Même Idempotency-Key et même contenu que la requête 10 : on récupère le MÊME virement, le compte n'est pas débité une seconde fois (simule un double clic ou un rejeu réseau).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceIban\": \"{{sourceIban}}\",\n  \"targetIban\": \"{{targetIban}}\",\n  \"amount\": 150.25,\n  \"label\": \"Loyer décembre\"\n}"
+            }
+          }
+        },
+        {
+          "name": "12 - Même clé, autre montant (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('Code IDEMPOTENCY_KEY_REUSED', () => pm.expect(pm.response.json().code).to.eql('IDEMPOTENCY_KEY_REUSED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers"
+              ]
+            },
+            "description": "Réutiliser une Idempotency-Key pour un virement différent est refusé.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceIban\": \"{{sourceIban}}\",\n  \"targetIban\": \"{{targetIban}}\",\n  \"amount\": 99.0,\n  \"label\": \"Loyer décembre\"\n}"
+            }
+          }
+        },
+        {
+          "name": "13 - Solde insuffisant (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "const p = pm.response.json();",
+                  "pm.test('Code INSUFFICIENT_FUNDS', () => pm.expect(p.code).to.eql('INSUFFICIENT_FUNDS'));",
+                  "pm.test('Virement FAILED', () => pm.expect(p.transferStatus).to.eql('FAILED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers"
+              ]
+            },
+            "description": "account-service refuse le débit : le virement est FAILED, aucun mouvement d'argent.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceIban\": \"{{sourceIban}}\",\n  \"targetIban\": \"{{targetIban}}\",\n  \"amount\": 9000.0,\n  \"label\": \"Loyer décembre\"\n}"
+            }
+          }
+        },
+        {
+          "name": "14 - Compte source = compte cible (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "pm.test('Code SAME_ACCOUNT', () => pm.expect(pm.response.json().code).to.eql('SAME_ACCOUNT'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers"
+              ]
+            },
+            "description": "Contrôle de cohérence avant tout appel à account-service.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceIban\": \"{{sourceIban}}\",\n  \"targetIban\": \"{{sourceIban}}\",\n  \"amount\": 150.25,\n  \"label\": \"Loyer décembre\"\n}"
+            }
+          }
+        },
+        {
+          "name": "15 - Au-dessus du plafond par virement (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "pm.test('Code AMOUNT_ABOVE_LIMIT', () => pm.expect(pm.response.json().code).to.eql('AMOUNT_ABOVE_LIMIT'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers"
+              ]
+            },
+            "description": "Plafond par virement : 50 000 MAD (Config Server, smartbank.transfers.max-amount-per-transfer).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceIban\": \"{{sourceIban}}\",\n  \"targetIban\": \"{{targetIban}}\",\n  \"amount\": 60000.0,\n  \"label\": \"Loyer décembre\"\n}"
+            }
+          }
+        },
+        {
+          "name": "16 - Compte cible inexistant (422 COMPENSATED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "pm.test('Virement COMPENSATED (remboursé)', () => pm.expect(pm.response.json().transferStatus).to.eql('COMPENSATED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers"
+              ]
+            },
+            "description": "Le débit passe, le crédit échoue : la saga rembourse le compte source (compensation).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceIban\": \"{{sourceIban}}\",\n  \"targetIban\": \"MA00000000000000000000000000\",\n  \"amount\": 20.0,\n  \"label\": \"Loyer décembre\"\n}"
+            }
+          }
+        },
+        {
+          "name": "17 - Sans Idempotency-Key (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers"
+              ]
+            },
+            "description": "L'en-tête Idempotency-Key est obligatoire.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceIban\": \"{{sourceIban}}\",\n  \"targetIban\": \"{{targetIban}}\",\n  \"amount\": 150.25,\n  \"label\": \"Loyer décembre\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - Consultation",
+      "item": [
+        {
+          "name": "20 - Mes virements (paginé)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers/me?page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Virements demandés par l'utilisateur connecté, du plus récent au plus ancien."
+          }
+        },
+        {
+          "name": "21 - Détail d'un virement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Statut COMPLETED', () => pm.expect(pm.response.json().status).to.eql('COMPLETED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers/{{transferId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers",
+                "{{transferId}}"
+              ]
+            },
+            "description": "Visible par son demandeur ou par un agent/admin (404 pour les autres)."
+          }
+        },
+        {
+          "name": "22 - Tous les virements par statut (agent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers?status=COMPLETED&page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "COMPLETED"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Réservé aux agents/admins. Ex. status=DEBITED pour retrouver les virements interrompus.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "23 - Filtre par statut en tant que client (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers?status=COMPLETED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "COMPLETED"
+                }
+              ]
+            },
+            "description": "Un client ne peut pas lister les virements des autres."
+          }
+        },
+        {
+          "name": "24 - Reprendre un virement (agent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 (déjà COMPLETED)', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers/{{transferId}}/resume",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers",
+                "{{transferId}}",
+                "resume"
+              ]
+            },
+            "description": "Rejoue l'étape en cours d'un virement interrompu (DEBITED, COMPENSATING...). Sur un virement déjà terminé, renvoie simplement son état (ici 201 COMPLETED).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "25 - Sans token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers",
+                "me"
+              ]
+            },
+            "description": "Vérifie la sécurité : toute requête sans JWT est refusée par la gateway.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+<section class="page">
+  <h1>Virements</h1>
+  <p class="subtitle">Envoyez de l'argent depuis un de vos comptes vers n'importe quel compte SmartBank.</p>
+
+  <form class="panel transfer-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h2>Nouveau virement</h2>
+
+    @if (accountsError) {
+      <p class="error">{{ accountsError }}</p>
+    } @else if (accounts.length > 0 && activeAccounts.length === 0) {
+      <p class="error">Aucun de vos comptes n'est actif : un virement est impossible pour le moment.</p>
+    }
+
+    <div class="field">
+      <label for="sourceIban">Compte à débiter</label>
+      <select id="sourceIban" formControlName="sourceIban">
+        @if (activeAccounts.length === 0) {
+          <option value="" disabled>Aucun compte disponible</option>
+        }
+        @for (account of activeAccounts; track account.iban) {
+          <option [value]="account.iban">{{ accountLabel(account) }}</option>
+        }
+      </select>
+      @if (showError('sourceIban')) {
+        <span class="field-error">Choisissez le compte à débiter.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="targetIban">IBAN du bénéficiaire</label>
+      <input
+        id="targetIban"
+        type="text"
+        formControlName="targetIban"
+        placeholder="MA00 0000 0000 0000 0000 0000 0000"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      @if (showError('targetIban')) {
+        <span class="field-error">IBAN invalide : « MA » suivi de 26 chiffres.</span>
+      }
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="amount">Montant (MAD)</label>
+        <input
+          id="amount"
+          type="number"
+          formControlName="amount"
+          min="0.01"
+          [max]="maxAmount"
+          step="0.01"
+          inputmode="decimal"
+        />
+        @if (showError('amount')) {
+          <span class="field-error">
+            Montant entre 0,01 et {{ money(maxAmount) }} MAD, 2 décimales maximum.
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="label">Motif <span class="optional">(facultatif)</span></label>
+        <input id="label" type="text" formControlName="label" maxlength="140" placeholder="Loyer décembre" />
+        @if (showError('label')) {
+          <span class="field-error">140 caractères maximum.</span>
+        }
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="submitting || activeAccounts.length === 0">
+        {{ submitting ? 'Envoi en cours…' : 'Envoyer le virement' }}
+      </button>
+      <span class="hint">Plafond : {{ money(maxAmount) }} MAD par virement.</span>
+    </div>
+
+    @if (outcome) {
+      <div [class]="'outcome outcome-' + outcome.kind" role="status">
+        <strong>{{ outcome.title }}</strong>
+        <p>{{ outcome.message }}</p>
+      </div>
+    }
+  </form>
+
+  <h2 class="history-title">Historique</h2>
+
+  @if (historyLoading) {
+    <p class="empty">Chargement…</p>
+  } @else if (historyError) {
+    <p class="error">{{ historyError }}</p>
+  } @else if (history.length === 0) {
+    <p class="empty">Aucun virement pour le moment.</p>
+  } @else {
+    <ul class="transfer-list">
+      @for (t of history; track t.id) {
+        <li>
+          <div class="transfer-main">
+            <span [class]="'tag ' + statusClass(t.status)">{{ statusLabel(t.status) }}</span>
+            <span class="transfer-label">{{ t.label || 'Virement' }}</span>
+            <span class="transfer-amount">{{ money(t.amount) }} {{ t.currency }}</span>
+          </div>
+          <div class="transfer-meta">
+            <time>{{ t.createdAt | date: 'dd/MM/yyyy HH:mm' }}</time>
+            <span>{{ t.sourceIban }} → {{ t.targetIban }}</span>
+          </div>
+          @if (t.failureReason) {
+            <p class="transfer-reason">{{ t.failureReason }}</p>
+          }
+        </li>
+      }
+    </ul>
+
+    @if (totalPages > 1) {
+      <div class="pagination">
+        <button type="button" class="btn" [disabled]="pageNumber === 0" (click)="previous()">Précédent</button>
+        <span>Page {{ pageNumber + 1 }} / {{ totalPages }}</span>
+        <button type="button" class="btn" [disabled]="pageNumber >= totalPages - 1" (click)="next()">
+          Suivant
+        </button>
+      </div>
+    }
+  }
+</section>
