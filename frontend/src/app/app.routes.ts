@@ -42,11 +42,11 @@ export const routes: Routes = [
         title: 'Mes comptes — SmartBank',
       },
       {
+        // Écran de transfer-service (Soufiane) : nouveau virement + historique.
         path: 'transfers',
         canActivate: [roleGuard],
         data: { roles: ['CLIENT'], label: 'Virements', team: 'transfer-service (Soufiane)' },
-        loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.Placeholder),
+        loadComponent: () => import('./features/transfers/transfers').then((m) => m.Transfers),
         title: 'Virements — SmartBank',
       },
       {
