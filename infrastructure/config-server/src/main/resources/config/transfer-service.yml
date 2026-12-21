@@ -8,6 +8,8 @@ smartbank:
     max-amount-per-transfer: 50000
     daily-limit: 100000
     currency: MAD
+    # Fuseau de la banque : début de "la journée" pour le plafond journalier (pas celui de la machine)
+    zone: Africa/Casablanca
 
 spring:
   cloud:

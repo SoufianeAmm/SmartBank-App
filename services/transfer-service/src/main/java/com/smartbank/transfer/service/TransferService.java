@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import com.smartbank.common.web.BusinessException;
 import com.smartbank.common.web.ResourceNotFoundException;
 import com.smartbank.transfer.client.AccountGateway;
+import com.smartbank.transfer.client.AccountRejectedException;
 import com.smartbank.transfer.config.TransferProperties;
 import com.smartbank.transfer.domain.Transfer;
 import com.smartbank.transfer.domain.TransferRepository;
@@ -132,7 +133,12 @@ public class TransferService {
             } catch (BusinessException rejected) {
                 t.markFailed(rejected.getCode(), rejected.getMessage());
                 t = repository.save(t);
-                events.failed(t);
+                // Compte source inexistant ou appartenant à quelqu'un d'autre : PAS d'événement.
+                // Il porterait l'IBAN d'un tiers, qui serait notifié d'un virement qu'il n'a jamais fait.
+                // L'initiateur, lui, reçoit déjà le refus dans la réponse HTTP (422).
+                if (!(rejected instanceof AccountRejectedException ar && ar.isAccountInaccessible())) {
+                    events.failed(t);
+                }
                 return t;
             } catch (RuntimeException technical) {
                 return interrupted(t, "débit", technical);
