@@ -18,3 +18,4 @@ smartbank:
     max-amount-per-transfer: 50000
     daily-limit: 100000
     currency: MAD
+    zone: Africa/Casablanca

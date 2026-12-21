@@ -43,7 +43,7 @@ public class AccountErrorDecoder implements ErrorDecoder {
         if (status == 409 && RETRYABLE_CODES.contains(code)) {
             return new AccountTemporaryException(code, detail);
         }
-        return new AccountRejectedException(code, detail);
+        return new AccountRejectedException(code, detail, status);
     }
 
     private JsonNode readBody(Response response) {

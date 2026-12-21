@@ -55,7 +55,7 @@ class TransferServiceTest {
 
     @BeforeEach
     void setUp() {
-        TransferProperties props = new TransferProperties(new BigDecimal("50000"), new BigDecimal("100000"), "MAD");
+        TransferProperties props = new TransferProperties(new BigDecimal("50000"), new BigDecimal("100000"), "MAD", "Africa/Casablanca");
         Clock clock = Clock.fixed(Instant.parse("2026-12-13T10:00:00Z"), ZoneOffset.ofHours(1));
         service = new TransferService(repository, accounts, events, props, clock);
     }
@@ -183,6 +183,22 @@ class TransferServiceTest {
         assertThat(t.getFailureCode()).isEqualTo("INSUFFICIENT_FUNDS");
         verify(accounts, never()).credit(anyString(), anyString(), any(), anyString());
         verify(events).failed(t);
+    }
+
+    @Test
+    void debitOnForeignOrUnknownAccount_marksFailed_butPublishesNoEvent() {
+        // account-service répond 404 si le compte source n'existe pas OU n'appartient pas à l'appelant :
+        // un événement porterait l'IBAN d'un tiers, qui serait notifié d'un virement qu'il n'a pas fait.
+        newRequestWithNothingSpentToday();
+        when(accounts.debit(anyString(), anyString(), any(), anyString()))
+                .thenThrow(new AccountRejectedException("NOT_FOUND", "Compte introuvable", 404));
+
+        Transfer t = service.initiate(request("250"), "key-1", USER);
+
+        assertThat(t.getStatus()).isEqualTo(TransferStatus.FAILED);
+        assertThat(t.getFailureCode()).isEqualTo("NOT_FOUND");
+        verify(accounts, never()).credit(anyString(), anyString(), any(), anyString());
+        verifyNoInteractions(events);
     }
 
     @Test

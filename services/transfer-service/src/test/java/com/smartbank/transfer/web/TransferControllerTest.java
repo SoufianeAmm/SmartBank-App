@@ -102,7 +102,8 @@ class TransferControllerTest {
                 .andExpect(jsonPath("$.code").value("INSUFFICIENT_FUNDS"))
                 .andExpect(jsonPath("$.detail").value("Solde insuffisant"))
                 .andExpect(jsonPath("$.transferId").value(t.getId()))
-                .andExpect(jsonPath("$.status").value("FAILED"));
+                .andExpect(jsonPath("$.status").value(422))
+                .andExpect(jsonPath("$.transferStatus").value("FAILED"));
     }
 
     @Test

@@ -61,6 +61,17 @@ class AccountErrorDecoderTest {
     }
 
     @Test
+    void httpStatusIsKept_toTellAForeignOrUnknownAccountFromABusinessRefusal() {
+        var notFound = (AccountRejectedException) decoder.decode("debit", response(404,
+                "{\"status\":404,\"detail\":\"Compte introuvable\",\"code\":\"NOT_FOUND\"}"));
+        var refused = (AccountRejectedException) decoder.decode("debit", response(422,
+                "{\"status\":422,\"detail\":\"Solde insuffisant\",\"code\":\"INSUFFICIENT_FUNDS\"}"));
+
+        assertThat(notFound.isAccountInaccessible()).isTrue();
+        assertThat(refused.isAccountInaccessible()).isFalse();
+    }
+
+    @Test
     void serverError_staysATechnicalFeignException() {
         Exception e = decoder.decode("debit", response(503, "Service Unavailable"));
 

@@ -114,7 +114,7 @@ public class TransferController {
                         t.getFailureReason() != null ? t.getFailureReason() : "Virement refusé");
                 pd.setProperty("code", t.getFailureCode());
                 pd.setProperty("transferId", t.getId());
-                pd.setProperty("status", t.getStatus());
+                pd.setProperty("transferStatus", t.getStatus());
                 yield ResponseEntity.unprocessableEntity().body(pd);
             }
             default -> ResponseEntity.accepted().body(TransferResponse.from(t));
