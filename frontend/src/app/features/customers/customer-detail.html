@@ -1,0 +1,154 @@
+<section class="page">
+  <a routerLink="/customers" class="link back">← Retour aux clients</a>
+
+  @if (loading) {
+    <p class="empty">Chargement…</p>
+  } @else if (error) {
+    <p class="error">{{ error }}</p>
+  } @else if (customer; as c) {
+    <h1>{{ c.firstName }} {{ c.lastName }}</h1>
+    <p class="subtitle">Client n° {{ c.id }} · depuis le {{ c.createdAt | date: 'dd/MM/yyyy' }}</p>
+
+    @if (feedback) {
+      <p
+        class="notice"
+        [class.notice-error]="feedback.kind === 'error'"
+        [attr.role]="feedback.kind === 'error' ? 'alert' : 'status'"
+      >
+        {{ feedback.message }}
+      </p>
+    }
+
+    <div class="panel profile">
+      <dl>
+        <div><dt>Email</dt><dd>{{ c.email }}</dd></div>
+        <div><dt>CIN</dt><dd class="mono">{{ c.nationalId }}</dd></div>
+        <div><dt>Téléphone</dt><dd>{{ c.phone || '—' }}</dd></div>
+        <div><dt>Date de naissance</dt><dd>{{ c.dateOfBirth ? (c.dateOfBirth | date: 'dd/MM/yyyy') : '—' }}</dd></div>
+        <div class="wide"><dt>Adresse</dt><dd>{{ c.address || '—' }}</dd></div>
+      </dl>
+    </div>
+
+    <!-- ------------------------------------------------------------ comptes -->
+    <h2>Comptes</h2>
+
+    @if (accountsError) {
+      <p class="error">{{ accountsError }}</p>
+    } @else if (accounts.length === 0) {
+      <p class="empty">Ce client n’a pas encore de compte.</p>
+    } @else {
+      <ul class="account-list">
+        @for (a of accounts; track a.iban) {
+          <li>
+            <div class="account-row">
+              <div class="account-info">
+                <span class="account-type">{{ typeLabel(a.type) }}</span>
+                <span class="mono account-iban">{{ iban(a.iban) }}</span>
+              </div>
+              <span [class]="statusClass(a.status)">{{ statusLabel(a.status) }}</span>
+              <span class="account-balance">{{ money(a.balance) }} {{ a.currency }}</span>
+            </div>
+
+            <div class="account-actions">
+              <button type="button" class="btn btn-small" (click)="toggleOperations(a)">
+                {{ expandedIban === a.iban ? 'Masquer les opérations' : 'Opérations' }}
+              </button>
+              @if (a.status === 'ACTIVE') {
+                <button type="button" class="btn btn-small" [disabled]="busyIban === a.iban" (click)="block(a)">
+                  Bloquer
+                </button>
+              }
+              @if (a.status === 'BLOCKED') {
+                <button
+                  type="button"
+                  class="btn btn-small"
+                  [disabled]="busyIban === a.iban"
+                  (click)="reactivate(a)"
+                >
+                  Réactiver
+                </button>
+              }
+              @if (a.status !== 'CLOSED') {
+                @if (confirmCloseIban === a.iban) {
+                  <span class="confirm">
+                    Clôture définitive ?
+                    <button
+                      type="button"
+                      class="btn btn-small btn-danger"
+                      [disabled]="busyIban === a.iban"
+                      (click)="close(a)"
+                    >
+                      Confirmer la clôture
+                    </button>
+                    <button type="button" class="btn btn-small btn-ghost" (click)="cancelClose()">Annuler</button>
+                  </span>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn-small btn-ghost"
+                    [disabled]="busyIban === a.iban || a.balance !== 0"
+                    [title]="a.balance !== 0 ? 'Le solde doit être nul pour clôturer' : ''"
+                    (click)="close(a)"
+                  >
+                    Clôturer
+                  </button>
+                }
+              }
+            </div>
+
+            @if (expandedIban === a.iban) {
+              <div class="account-ops">
+                <app-operation-list [iban]="a.iban" [pageSize]="5" />
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    <div class="side-forms">
+      <form class="panel form" [formGroup]="openForm" (ngSubmit)="openAccount()" novalidate>
+        <h3>Ouvrir un compte</h3>
+        <div class="field-row">
+          <div class="field">
+            <label for="type">Type</label>
+            <select id="type" formControlName="type">
+              @for (t of accountTypes; track t) {
+                <option [value]="t">{{ typeLabel(t) }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="initialDeposit">Dépôt initial (MAD) <span class="optional">(facultatif)</span></label>
+            <input id="initialDeposit" type="number" formControlName="initialDeposit" min="0" step="0.01" />
+            @if (showOpenError()) {
+              <span class="field-error">Montant positif, 2 décimales maximum.</span>
+            }
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="opening">
+            {{ opening ? 'Ouverture…' : 'Ouvrir le compte' }}
+          </button>
+        </div>
+      </form>
+
+      <form class="panel form" [formGroup]="linkForm" (ngSubmit)="linkUser()" novalidate>
+        <h3>Accès en ligne</h3>
+        <p class="hint">
+          Collez l’identifiant (« ID ») de l’utilisateur dans la console Keycloak, realm
+          <code>smartbank</code>, pour que le client voie ses comptes en se connectant.
+        </p>
+        <div class="field">
+          <label for="keycloakUserId">Identifiant Keycloak</label>
+          <input id="keycloakUserId" type="text" formControlName="keycloakUserId" class="mono" autocomplete="off" />
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn" [disabled]="linking || linkForm.invalid">
+            {{ linking ? 'Liaison…' : 'Relier l’accès' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</section>

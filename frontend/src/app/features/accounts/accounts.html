@@ -1,0 +1,59 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Mes comptes</h1>
+      <p class="subtitle">Soldes et opérations de vos comptes SmartBank.</p>
+    </div>
+    @if (hasActiveAccount) {
+      <a routerLink="/transfers" class="btn btn-primary">Faire un virement</a>
+    }
+  </div>
+
+  @if (loading) {
+    <p class="empty">Chargement…</p>
+  } @else if (error) {
+    <p class="error">{{ error }}</p>
+  } @else if (accounts.length === 0) {
+    <div class="card">
+      <h3>Aucun compte pour le moment</h3>
+      <p>Votre conseiller peut vous ouvrir un compte courant ou un compte épargne en agence.</p>
+    </div>
+  } @else {
+    <div class="total panel">
+      <span class="total-label">Solde total</span>
+      <span class="total-amount">{{ money(totalBalance) }} MAD</span>
+    </div>
+
+    <div class="account-grid">
+      @for (account of accounts; track account.iban) {
+        <button
+          type="button"
+          class="account-card"
+          [class.selected]="account.iban === selectedIban"
+          [class.closed]="account.status === 'CLOSED'"
+          [attr.aria-pressed]="account.iban === selectedIban"
+          (click)="select(account)"
+        >
+          <span class="account-head">
+            <span class="account-type">{{ typeLabel(account) }}</span>
+            <span [class]="statusClass(account)">{{ statusLabel(account) }}</span>
+          </span>
+          <span class="account-iban mono">{{ iban(account.iban) }}</span>
+          <span class="account-balance">{{ money(account.balance) }} {{ account.currency }}</span>
+        </button>
+      }
+    </div>
+
+    @if (selected; as account) {
+      <h2 class="ops-title">Opérations — {{ typeLabel(account) }}</h2>
+      @if (account.status === 'BLOCKED') {
+        <p class="notice notice-error">
+          Ce compte est bloqué : aucune opération n’est possible. Contactez votre conseiller.
+        </p>
+      }
+      <div class="panel ops-panel">
+        <app-operation-list [iban]="account.iban" />
+      </div>
+    }
+  }
+</section>

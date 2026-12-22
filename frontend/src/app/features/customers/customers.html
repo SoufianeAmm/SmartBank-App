@@ -1,0 +1,144 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Clients</h1>
+      <p class="subtitle">Recherchez un client pour gérer son dossier et ses comptes.</p>
+    </div>
+    <button type="button" class="btn" [class.btn-primary]="!showCreate" (click)="toggleCreate()">
+      {{ showCreate ? 'Annuler' : 'Nouveau client' }}
+    </button>
+  </div>
+
+  @if (showCreate) {
+    <form class="panel form create-form" [formGroup]="form" (ngSubmit)="create()" novalidate>
+      <h2>Nouveau client</h2>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="firstName">Prénom</label>
+          <input id="firstName" type="text" formControlName="firstName" autocomplete="off" />
+          @if (showError('firstName')) {
+            <span class="field-error">Prénom obligatoire (80 caractères maximum).</span>
+          }
+        </div>
+        <div class="field">
+          <label for="lastName">Nom</label>
+          <input id="lastName" type="text" formControlName="lastName" autocomplete="off" />
+          @if (showError('lastName')) {
+            <span class="field-error">Nom obligatoire (80 caractères maximum).</span>
+          }
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email" autocomplete="off" />
+          @if (showError('email')) {
+            <span class="field-error">Adresse email invalide.</span>
+          }
+        </div>
+        <div class="field">
+          <label for="nationalId">CIN</label>
+          <input id="nationalId" type="text" formControlName="nationalId" placeholder="AB123456" class="mono" />
+          @if (showError('nationalId')) {
+            <span class="field-error">Format CIN : 1 ou 2 lettres puis 4 à 8 chiffres (ex. AB123456).</span>
+          }
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="phone">Téléphone <span class="optional">(facultatif)</span></label>
+          <input id="phone" type="tel" formControlName="phone" placeholder="+212600000000" />
+          @if (showError('phone')) {
+            <span class="field-error">Numéro invalide (8 à 15 chiffres).</span>
+          }
+        </div>
+        <div class="field">
+          <label for="dateOfBirth">Date de naissance <span class="optional">(facultatif)</span></label>
+          <input id="dateOfBirth" type="date" formControlName="dateOfBirth" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="address">Adresse <span class="optional">(facultatif)</span></label>
+        <input id="address" type="text" formControlName="address" />
+      </div>
+
+      <div class="field">
+        <label for="keycloakUserId">
+          Identifiant Keycloak <span class="optional">(facultatif, reliable plus tard)</span>
+        </label>
+        <input id="keycloakUserId" type="text" formControlName="keycloakUserId" class="mono" autocomplete="off" />
+      </div>
+
+      @if (createError) {
+        <p class="notice notice-error" role="alert">{{ createError }}</p>
+      }
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="creating">
+          {{ creating ? 'Création…' : 'Créer le client' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  <form class="search" (ngSubmit)="submitSearch()">
+    <input
+      type="search"
+      [formControl]="search"
+      placeholder="Nom, prénom, email ou CIN"
+      aria-label="Rechercher un client"
+    />
+    <button type="submit" class="btn btn-primary">Rechercher</button>
+    @if (activeQuery) {
+      <button type="button" class="btn btn-ghost" (click)="clearSearch()">Effacer</button>
+    }
+  </form>
+
+  @if (loading) {
+    <p class="empty">Chargement…</p>
+  } @else if (error) {
+    <p class="error">{{ error }}</p>
+  } @else if (customers.length === 0) {
+    <p class="empty">
+      {{ activeQuery ? 'Aucun client ne correspond à « ' + activeQuery + ' ».' : 'Aucun client enregistré.' }}
+    </p>
+  } @else {
+    <p class="hint">{{ totalElements }} client{{ totalElements > 1 ? 's' : '' }}</p>
+    <table class="customer-table">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>CIN</th>
+          <th>Client depuis</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of customers; track c.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/customers', c.id]" class="link">{{ c.lastName }} {{ c.firstName }}</a>
+            </td>
+            <td>{{ c.email }}</td>
+            <td class="mono">{{ c.nationalId }}</td>
+            <td>{{ c.createdAt | date: 'dd/MM/yyyy' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (totalPages > 1) {
+      <div class="pagination">
+        <button type="button" class="btn" [disabled]="pageNumber === 0" (click)="previous()">Précédent</button>
+        <span>Page {{ pageNumber + 1 }} / {{ totalPages }}</span>
+        <button type="button" class="btn" [disabled]="pageNumber >= totalPages - 1" (click)="next()">
+          Suivant
+        </button>
+      </div>
+    }
+  }
+</section>

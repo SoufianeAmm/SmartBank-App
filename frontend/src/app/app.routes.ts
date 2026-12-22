@@ -34,11 +34,11 @@ export const routes: Routes = [
         title: 'Mes notifications — SmartBank',
       },
       {
+        // Écran d'account-service (Ahmed) : comptes, solde total, opérations.
         path: 'accounts',
         canActivate: [roleGuard],
         data: { roles: ['CLIENT'], label: 'Mes comptes', team: 'account-service (Ahmed)' },
-        loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.Placeholder),
+        loadComponent: () => import('./features/accounts/accounts').then((m) => m.Accounts),
         title: 'Mes comptes — SmartBank',
       },
       {
@@ -66,12 +66,20 @@ export const routes: Routes = [
         title: 'Crédits — SmartBank',
       },
       {
+        // Écrans de customer-service + account-service (Ahmed) : recherche, création, fiche client.
         path: 'customers',
         canActivate: [roleGuard],
         data: { roles: ['AGENT', 'ADMIN'], label: 'Clients', team: 'customer-service (Ahmed)' },
-        loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.Placeholder),
+        loadComponent: () => import('./features/customers/customers').then((m) => m.Customers),
         title: 'Clients — SmartBank',
+      },
+      {
+        path: 'customers/:id',
+        canActivate: [roleGuard],
+        data: { roles: ['AGENT', 'ADMIN'] },
+        loadComponent: () =>
+          import('./features/customers/customer-detail').then((m) => m.CustomerDetail),
+        title: 'Fiche client — SmartBank',
       },
     ],
   },

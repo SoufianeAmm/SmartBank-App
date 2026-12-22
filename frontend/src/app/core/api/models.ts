@@ -53,15 +53,37 @@ export interface UnreadCount {
   count: number;
 }
 
-/** Compte du client connecté (GET /api/accounts/me, account-service). */
+/** Types et statuts de compte (AccountType / AccountStatus côté Java). */
+export type AccountType = 'CURRENT' | 'SAVINGS';
+export type AccountStatus = 'ACTIVE' | 'BLOCKED' | 'CLOSED';
+
+/** Compte bancaire (account-service : GET /api/accounts/me, /{iban}, ?customerId=). */
 export interface Account {
   id: number;
   iban: string;
   customerId: number;
-  type: 'CURRENT' | 'SAVINGS';
-  status: 'ACTIVE' | 'BLOCKED' | 'CLOSED';
+  type: AccountType;
+  status: AccountStatus;
   balance: number;
   currency: string;
+  createdAt: string;
+}
+
+/** Corps de POST /api/accounts (ouverture de compte par un agent). */
+export interface AccountRequest {
+  customerId: number;
+  type: AccountType;
+  initialDeposit?: number;
+}
+
+/** Mouvement sur un compte (GET /api/accounts/{iban}/operations). */
+export interface AccountOperation {
+  operationId: string;
+  iban: string;
+  type: 'DEBIT' | 'CREDIT';
+  amount: number;
+  balanceAfter: number;
+  reference?: string | null;
   createdAt: string;
 }
 

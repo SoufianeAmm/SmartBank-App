@@ -1,0 +1,140 @@
+@use '../../shared/forms';
+
+.back {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.subtitle {
+  margin: 0 0 20px;
+  color: var(--color-text-muted);
+}
+
+h2 {
+  margin: 28px 0 12px;
+  font-size: 17px;
+}
+
+h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.notice {
+  margin: 0 0 16px;
+}
+
+.profile dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+
+  dt {
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 14px;
+    word-break: break-word;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.account-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+
+  > li {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.account-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.account-type {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.account-iban {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.account-balance {
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.account-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-danger);
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: #8f1d17;
+  }
+}
+
+.account-ops {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.side-forms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+
+  .hint {
+    margin: 0;
+  }
+}
