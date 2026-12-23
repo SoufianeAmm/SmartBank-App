@@ -2,13 +2,18 @@
   "info": {
     "_postman_id": "a1b2c3d4-0000-4000-8000-account000001",
     "name": "SmartBank - customer-service & account-service (Ahmed)",
-    "description": "Requêtes Postman de customer-service et account-service.\n\nPrérequis : infra démarrée (`docker compose up -d`), config-server, discovery, customer- et account-service lancés, gateway sur 8080, Keycloak realm `smartbank` importé.\n\nOrdre conseillé : lancer toute la collection dans le Runner Postman (les requêtes s'enchaînent : le client et le compte de démonstration créés en 10 et 20 servent aux suivantes). Chaque exécution crée un nouveau client (CIN et email aléatoires) : la collection peut être relancée.\n\nLes tokens expirent après 5 minutes : relancer 00 et 01 si une requête renvoie 401.\n\nÉvénements Kafka publiés : smartbank.customer.created et smartbank.account.created (notifications côté notification-service).",
+    "description": "Requêtes Postman de customer-service et account-service.\n\nPrérequis : infra démarrée (`docker compose up -d`), config-server, discovery, customer- et account-service lancés, gateway sur 8080, Keycloak realm `smartbank` importé.\n\nOrdre conseillé : lancer toute la collection dans le Runner Postman (les requêtes s'enchaînent : le client et le compte de démonstration créés en 10 et 20 servent aux suivantes). Chaque exécution crée un nouveau client (CIN et email aléatoires) : la collection peut être relancée.\n\nDébit / crédit : endpoints internes, bloqués à la gateway (403). Les requêtes du dossier 2 qui les utilisent appellent donc account-service directement (`accountServiceUrl`, port 8082), comme le fait transfer-service.\n\nLes tokens expirent après 5 minutes : relancer 00 et 01 si une requête renvoie 401.\n\nÉvénements Kafka publiés : smartbank.customer.created et smartbank.account.created (notifications côté notification-service).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "accountServiceUrl",
+      "value": "http://localhost:8082",
       "type": "string"
     },
     {
@@ -1013,9 +1018,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/accounts/{{demoIban}}/credit",
+              "raw": "{{accountServiceUrl}}/api/accounts/{{demoIban}}/credit",
               "host": [
-                "{{baseUrl}}"
+                "{{accountServiceUrl}}"
               ],
               "path": [
                 "api",
@@ -1043,7 +1048,7 @@
                 }
               }
             },
-            "description": "Endpoint interne (appelé par transfer-service). Un nouvel operationId est généré à chaque exécution."
+            "description": "Endpoint interne (appelé par transfer-service). Un nouvel operationId est généré à chaque exécution.\n\nAppel direct à account-service (port 8082) : la gateway refuse cet endpoint interne."
           }
         },
         {
@@ -1069,9 +1074,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/accounts/{{demoIban}}/credit",
+              "raw": "{{accountServiceUrl}}/api/accounts/{{demoIban}}/credit",
               "host": [
-                "{{baseUrl}}"
+                "{{accountServiceUrl}}"
               ],
               "path": [
                 "api",
@@ -1099,7 +1104,7 @@
                 }
               }
             },
-            "description": "Même operationId que la requête 24 : le solde ne bouge pas, la réponse est identique."
+            "description": "Même operationId que la requête 24 : le solde ne bouge pas, la réponse est identique.\n\nAppel direct à account-service (port 8082) : la gateway refuse cet endpoint interne."
           }
         },
         {
@@ -1125,9 +1130,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/accounts/{{demoIban}}/credit",
+              "raw": "{{accountServiceUrl}}/api/accounts/{{demoIban}}/credit",
               "host": [
-                "{{baseUrl}}"
+                "{{accountServiceUrl}}"
               ],
               "path": [
                 "api",
@@ -1154,7 +1159,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Appel direct à account-service (port 8082) : la gateway refuse cet endpoint interne."
           }
         },
         {
@@ -1189,9 +1195,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/accounts/{{demoIban}}/debit",
+              "raw": "{{accountServiceUrl}}/api/accounts/{{demoIban}}/debit",
               "host": [
-                "{{baseUrl}}"
+                "{{accountServiceUrl}}"
               ],
               "path": [
                 "api",
@@ -1218,7 +1224,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Appel direct à account-service (port 8082) : la gateway refuse cet endpoint interne."
           }
         },
         {
@@ -1253,9 +1260,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/accounts/{{demoIban}}/debit",
+              "raw": "{{accountServiceUrl}}/api/accounts/{{demoIban}}/debit",
               "host": [
-                "{{baseUrl}}"
+                "{{accountServiceUrl}}"
               ],
               "path": [
                 "api",
@@ -1282,7 +1289,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Appel direct à account-service (port 8082) : la gateway refuse cet endpoint interne."
           }
         },
         {
@@ -1308,9 +1316,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/accounts/{{demoIban}}/debit",
+              "raw": "{{accountServiceUrl}}/api/accounts/{{demoIban}}/debit",
               "host": [
-                "{{baseUrl}}"
+                "{{accountServiceUrl}}"
               ],
               "path": [
                 "api",
@@ -1337,7 +1345,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Appel direct à account-service (port 8082) : la gateway refuse cet endpoint interne."
           }
         },
         {
@@ -1480,9 +1489,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/accounts/{{demoIban}}/debit",
+              "raw": "{{accountServiceUrl}}/api/accounts/{{demoIban}}/debit",
               "host": [
-                "{{baseUrl}}"
+                "{{accountServiceUrl}}"
               ],
               "path": [
                 "api",
@@ -1509,7 +1518,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Appel direct à account-service (port 8082) : la gateway refuse cet endpoint interne."
           }
         },
         {
@@ -1654,9 +1664,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/accounts/{{demoIban}}/debit",
+              "raw": "{{accountServiceUrl}}/api/accounts/{{demoIban}}/debit",
               "host": [
-                "{{baseUrl}}"
+                "{{accountServiceUrl}}"
               ],
               "path": [
                 "api",
@@ -1683,7 +1693,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Appel direct à account-service (port 8082) : la gateway refuse cet endpoint interne."
           }
         },
         {
@@ -1794,6 +1805,70 @@
                 }
               }
             }
+          }
+        },
+        {
+          "name": "2I - Créditer via la gateway (403, endpoint interne)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('operationId', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Bloqué par la gateway', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 1000000.0,\n  \"reference\": \"Tentative de crédit depuis le navigateur\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{demoIban}}/credit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{demoIban}}",
+                "credit"
+              ]
+            },
+            "description": "Un client connecté tente de se créditer depuis l'extérieur : la gateway refuse (403) les endpoints internes debit / credit."
           }
         }
       ]
