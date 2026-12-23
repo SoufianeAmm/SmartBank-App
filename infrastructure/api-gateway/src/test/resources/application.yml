@@ -1,0 +1,13 @@
+# Configuration des tests : pas de Config Server, pas d'Eureka.
+spring:
+  cloud:
+    config:
+      enabled: false
+
+eureka:
+  client:
+    enabled: false
+
+smartbank:
+  cors:
+    allowed-origins: http://localhost:4200
