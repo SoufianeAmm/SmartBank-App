@@ -1,6 +1,10 @@
 {
   "realm": "smartbank",
   "displayName": "SmartBank",
+  "loginTheme": "smartbank",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr"],
+  "defaultLocale": "fr",
   "enabled": true,
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
@@ -30,6 +34,7 @@
   ],
   "users": [
     {
+      "id": "d9112395-5414-4825-b794-398982c1fb62",
       "username": "client1",
       "enabled": true,
       "email": "client1@smartbank.local",
@@ -40,6 +45,7 @@
       "realmRoles": ["CLIENT"]
     },
     {
+      "id": "5a078dd9-a55d-4df7-9c53-bda9ccae3374",
       "username": "agent1",
       "enabled": true,
       "email": "agent1@smartbank.local",
@@ -50,6 +56,7 @@
       "realmRoles": ["AGENT"]
     },
     {
+      "id": "1ba57267-5b75-4725-b3ee-547c20f8543f",
       "username": "admin1",
       "enabled": true,
       "email": "admin1@smartbank.local",

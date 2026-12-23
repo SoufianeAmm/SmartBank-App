@@ -7,24 +7,31 @@
    ===================================================================== */
 
 :root {
-  /* Palette — bleu institutionnel + accents */
-  --color-primary: #1e3a5f;
-  --color-primary-soft: #e8eef6;
-  --color-accent: #2e7d32;
+  /* Palette — sarcelle (bandeau d'accueil), vert (actions), ardoise (bandes sombres) */
+  --color-primary: #17707c;
+  --color-primary-soft: #e3f2f3;
+  --color-accent: #1f9d55;
+  --color-accent-hover: #188548;
+  --color-dark: #26343f;
   --color-danger: #b3261e;
   --color-surface: #ffffff;
-  --color-background: #f4f6f9;
-  --color-muted: #eef1f5;
-  --color-border: #dbe1ea;
-  --color-text: #1f2933;
-  --color-text-muted: #64748b;
+  --color-background: #f5f8f9;
+  --color-muted: #edf2f4;
+  --color-border: #dbe3e7;
+  --color-text: #22313c;
+  --color-text-muted: #66788a;
 
-  /* Typographie */
-  --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  /* Dégradé du bandeau d'accueil */
+  --gradient-hero: linear-gradient(120deg, #1d7f8c 0%, #4fb0b8 55%, #9fd8da 100%);
+
+  /* Typographie : Montserrat pour les titres, Open Sans pour le texte */
+  --font-heading: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Open Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
 
   /* Rayons et ombres */
-  --radius: 12px;
+  --radius: 10px;
   --shadow: 0 1px 3px rgb(15 23 42 / 8%);
+  --shadow-raised: 0 8px 24px rgb(15 23 42 / 10%);
 }
 
 * {
@@ -39,6 +46,8 @@ body {
 }
 
 body {
+  /* Les bandeaux pleine largeur (100vw) ne doivent pas créer de défilement horizontal */
+  overflow-x: clip;
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.5;
@@ -46,8 +55,15 @@ body {
   background: var(--color-background);
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
 h1 {
-  font-size: 24px;
+  font-size: 26px;
   margin: 0 0 8px;
 }
 
@@ -189,13 +205,44 @@ code {
 }
 
 .btn-primary {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
   color: #fff;
+  font-weight: 600;
 
   &:hover:not(:disabled) {
-    background: #2a4d7c;
+    background: var(--color-accent-hover);
   }
+}
+
+.btn-dark {
+  background: var(--color-dark);
+  border-color: var(--color-dark);
+  color: #fff;
+  font-weight: 600;
+
+  &:hover:not(:disabled) {
+    background: #33444f;
+  }
+}
+
+.btn-outline {
+  background: transparent;
+  border-color: var(--color-border);
+  color: var(--color-text);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: transparent;
+  }
+}
+
+.btn-uppercase {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 12px;
+  padding: 10px 18px;
 }
 
 .btn-ghost {
