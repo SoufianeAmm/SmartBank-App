@@ -1,22 +1,33 @@
 <header class="topbar">
-  <a routerLink="/" class="brand">SmartBank</a>
-  <nav>
-    @for (item of visibleNavItems; track item.path) {
-      <a
-        [routerLink]="item.path"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: item.path === '/' }"
-      >
-        {{ item.label }}
-        @if (item.path === 'notifications' && unread.count() > 0) {
-          <span class="badge">{{ unread.count() }}</span>
-        }
-      </a>
+  <div class="topbar-inner">
+    <a routerLink="/" class="brand" aria-label="SmartBank — tableau de bord">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span class="brand-name">SmartBank</span>
+    </a>
+
+    <nav>
+      @for (item of visibleNavItems; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+        >
+          {{ item.label }}
+          @if (item.path === 'notifications' && unread.count() > 0) {
+            <span class="badge">{{ unread.count() }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    <span class="spacer"></span>
+
+    <span class="user" title="Utilisateur connecté">{{ auth.username }}</span>
+    @if (auth.hasRole('CLIENT')) {
+      <a routerLink="/transfers" class="btn btn-primary btn-uppercase cta">Nouveau virement</a>
     }
-  </nav>
-  <span class="spacer"></span>
-  <span class="user">{{ auth.username }}</span>
-  <button type="button" class="btn btn-ghost" (click)="auth.logout()">Déconnexion</button>
+    <button type="button" class="btn btn-outline btn-uppercase" (click)="auth.logout()">Déconnexion</button>
+  </div>
 </header>
 
 <main class="content">
@@ -24,5 +35,8 @@
 </main>
 
 <footer class="footer">
-  SmartBank — plateforme de démonstration pédagogique (aucune transaction réelle).
+  <div class="footer-inner">
+    <span class="brand-mark small" aria-hidden="true">S</span>
+    <span>SmartBank — plateforme de démonstration pédagogique (aucune transaction réelle).</span>
+  </div>
 </footer>

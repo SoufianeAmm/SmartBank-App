@@ -84,7 +84,9 @@ services:
       KC_HOSTNAME: http://localhost:8180
       KC_HEALTH_ENABLED: "true"
     volumes:
-      - ./docker/keycloak:/opt/keycloak/data/import:ro
+      - ./docker/keycloak/smartbank-realm.json:/opt/keycloak/data/import/smartbank-realm.json:ro
+      # Thème SmartBank de la page de connexion (activé par "loginTheme" dans le realm)
+      - ./docker/keycloak/themes:/opt/keycloak/themes:ro
 
   mailpit:
     image: axllent/mailpit:v1.21

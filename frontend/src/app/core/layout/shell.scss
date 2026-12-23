@@ -1,64 +1,112 @@
 .topbar {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 0 32px;
-  height: 60px;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
   position: sticky;
   top: 0;
   z-index: 10;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 rgb(15 23 42 / 3%);
+}
 
-  .brand {
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 1320px;
+  height: 72px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+
+  .brand-name {
+    font-family: var(--font-heading);
     font-weight: 700;
-    font-size: 18px;
-    color: var(--color-primary);
-    text-decoration: none;
-    letter-spacing: 0.02em;
-  }
-
-  nav {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-
-    a {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      color: var(--color-text-muted);
-      text-decoration: none;
-      font-size: 14px;
-      transition: background 0.15s ease, color 0.15s ease;
-
-      &:hover {
-        color: var(--color-text);
-        background: var(--color-muted);
-      }
-
-      &.active {
-        color: var(--color-primary);
-        background: var(--color-primary-soft);
-        font-weight: 600;
-      }
-    }
-  }
-
-  .spacer {
-    flex: 1;
-  }
-
-  .user {
-    font-size: 14px;
-    color: var(--color-text-muted);
+    font-size: 19px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-dark);
   }
 }
 
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: var(--color-dark);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 18px;
+  /* coin vert : rappel de la couleur d'action */
+  box-shadow: inset -6px -6px 0 0 var(--color-accent);
+
+  &.small {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+    border-radius: 4px;
+    box-shadow: inset -4px -4px 0 0 var(--color-accent);
+  }
+}
+
+nav {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 4px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    border-bottom: 3px solid transparent;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+      color: var(--color-dark);
+    }
+
+    &.active {
+      color: var(--color-dark);
+      border-bottom-color: var(--color-accent);
+    }
+  }
+}
+
+.spacer {
+  flex: 1;
+}
+
+.user {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.cta {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 .content {
-  min-height: calc(100vh - 96px);
+  min-height: calc(100vh - 140px);
   padding: 32px;
   max-width: 1200px;
   margin: 0 auto;
@@ -67,9 +115,52 @@
 }
 
 .footer {
-  padding: 16px 32px;
-  text-align: center;
-  color: var(--color-text-muted);
+  background: var(--color-dark);
+  color: #b9c6cf;
   font-size: 12px;
-  border-top: 1px solid var(--color-border);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 32px;
+}
+
+/* Le bouton "Nouveau virement" du bandeau suffit quand la place manque */
+@media (max-width: 1380px) {
+  .cta {
+    display: none;
+  }
+}
+
+/* Écrans étroits : le menu défile horizontalement au lieu de déborder */
+@media (max-width: 1100px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 12px 20px;
+    padding: 12px 16px 0;
+  }
+
+  nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    height: 44px;
+  }
+
+  .content {
+    padding: 24px 16px;
+  }
+}
+
+/* Téléphone : logo + déconnexion sur une ligne (le nom d'utilisateur est masqué) */
+@media (max-width: 640px) {
+  .user {
+    display: none;
+  }
 }

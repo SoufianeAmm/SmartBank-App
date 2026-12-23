@@ -1,0 +1,210 @@
+/* =====================================================================
+   SmartBank — page de connexion Keycloak
+   Mêmes couleurs et typographies que le frontend Angular
+   (frontend/src/styles.scss) : bandeau sarcelle, actions vertes, ardoise.
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap');
+
+:root {
+  --sb-primary: #17707c;
+  --sb-accent: #1f9d55;
+  --sb-accent-hover: #188548;
+  --sb-dark: #26343f;
+  --sb-text: #22313c;
+  --sb-text-muted: #66788a;
+  --sb-border: #dbe3e7;
+  --sb-gradient: linear-gradient(120deg, #1d7f8c 0%, #4fb0b8 55%, #9fd8da 100%);
+  --sb-font-heading: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  --sb-font-body: 'Open Sans', 'Segoe UI', system-ui, sans-serif;
+
+  /* Variables PatternFly utilisées par les composants Keycloak */
+  --pf-v5-global--FontFamily--text: var(--sb-font-body);
+  --pf-v5-global--FontFamily--heading: var(--sb-font-heading);
+  --pf-v5-global--primary-color--100: var(--sb-primary);
+  --pf-v5-global--link--Color: var(--sb-primary);
+  --pf-v5-global--link--Color--hover: var(--sb-dark);
+  --keycloak-card-top-color: var(--sb-accent);
+}
+
+/* ---------- Fond : dégradé sarcelle et reflets, comme le bandeau d'accueil ---------- */
+
+.login-pf body {
+  min-height: 100vh;
+  font-family: var(--sb-font-body);
+  background:
+    radial-gradient(circle at 88% 8%, rgb(255 255 255 / 12%) 0 260px, transparent 261px),
+    radial-gradient(circle at 70% 100%, rgb(255 255 255 / 8%) 0 180px, transparent 181px),
+    var(--sb-gradient);
+  background-attachment: fixed;
+}
+
+.pf-v5-c-login__container {
+  grid-template-columns: minmax(0, 28rem);
+}
+
+/* ---------- En-tête : logo SmartBank ---------- */
+
+#kc-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+#kc-header-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  font-family: var(--sb-font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff !important;
+}
+
+/* Carré "S" avec coin vert : même marque que la barre du frontend */
+#kc-header-wrapper::before {
+  content: 'S';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 7px;
+  background: var(--sb-dark);
+  box-shadow: inset -7px -7px 0 0 var(--sb-accent);
+  color: #fff;
+  font-size: 21px;
+  letter-spacing: 0;
+}
+
+/* Accroche sous le logo */
+#kc-header::after {
+  content: 'Votre banque, simplement.';
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+  font-family: var(--sb-font-body);
+  font-size: 14px;
+  color: rgb(255 255 255 / 90%);
+}
+
+/* ---------- Carte du formulaire ---------- */
+
+.pf-v5-c-login__main {
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 18%);
+}
+
+.pf-v5-c-login__main-header {
+  border-top-width: 5px;
+}
+
+/* Titre sur toute la largeur : la colonne de droite (sélecteur de langue) est inutile, le français est la seule langue */
+div.pf-v5-c-login__main-header {
+  grid-template-columns: 100%;
+}
+
+#kc-page-title {
+  font-family: var(--sb-font-heading);
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--sb-dark);
+}
+
+.pf-v5-c-form__label-text {
+  font-family: var(--sb-font-heading);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sb-text);
+}
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--after--BorderBottomColor: var(--sb-border);
+  --pf-v5-c-form-control--hover--after--BorderBottomColor: var(--sb-primary);
+  --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--sb-primary);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.pf-v5-c-form-control::before {
+  border-color: var(--sb-border);
+  border-radius: 8px;
+}
+
+/* Champ actif : contour sarcelle (au lieu du noir par défaut) */
+.pf-v5-c-form-control:focus-within {
+  outline: 2px solid #b9e2e5;
+  outline-offset: 0;
+}
+
+/* Bouton "afficher le mot de passe" : même bordure arrondie que le champ */
+.pf-v5-c-input-group {
+  border-radius: 8px;
+}
+
+.pf-v5-c-input-group .pf-v5-c-input-group__item:first-child .pf-v5-c-form-control {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.pf-v5-c-button.pf-m-control {
+  border-start-end-radius: 8px;
+  border-end-end-radius: 8px;
+  color: var(--sb-text-muted);
+}
+
+.pf-v5-c-button.pf-m-control::after {
+  border-color: var(--sb-border);
+  border-start-end-radius: 8px;
+  border-end-end-radius: 8px;
+}
+
+/* ---------- Bouton principal : vert, majuscules ---------- */
+
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--sb-accent);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--sb-accent-hover);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--sb-accent-hover);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--sb-accent-hover);
+  border-radius: 8px;
+  padding-block: 11px;
+  font-family: var(--sb-font-heading);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pf-v5-c-button.pf-m-link {
+  color: var(--sb-primary);
+}
+
+/* ---------- Pied de carte : mention de démonstration ---------- */
+
+.pf-v5-c-login__main::after {
+  content: 'Plateforme de démonstration pédagogique — aucune transaction réelle.';
+  display: block;
+  padding: 12px 24px;
+  background: var(--sb-dark);
+  color: #b9c6cf;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ---------- Téléphone ---------- */
+
+@media (max-width: 575px) {
+  .pf-v5-c-login__main {
+    border-radius: 0;
+  }
+
+  #kc-header-wrapper {
+    font-size: 20px;
+  }
+}
