@@ -25,6 +25,12 @@ function page(content: Loan[]): Page<Loan> {
   return { content, page: { size: 10, number: 0, totalElements: content.length, totalPages: 1 } };
 }
 
+describe('Crédits : taux d’endettement', () => {
+  it('computes the debt ratio after the loan', () => {
+    expect(debtRatio(PENDING)).toBeCloseTo(23.643, 2);
+  });
+});
+
 describe('Loans (écran Crédits)', () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<Loans>;
@@ -52,10 +58,6 @@ describe('Loans (écran Crédits)', () => {
   }
 
   afterEach(() => http.verify());
-
-  it('computes the debt ratio after the loan', () => {
-    expect(debtRatio(PENDING)).toBeCloseTo(23.643, 2);
-  });
 
   it('simulates, then files the application and reloads the list', () => {
     const c = setup(['CLIENT']);

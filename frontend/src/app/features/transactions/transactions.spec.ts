@@ -12,6 +12,22 @@ const ROWS: Transaction[] = [
   { id: 1, transferId: 't-1', iban: 'MA1', direction: 'DEBIT', amount: 120.5, currency: 'MAD', label: 'Loyer; décembre', occurredAt: '2026-12-02T10:00:00Z' },
 ];
 
+describe('Relevés : fonctions utilitaires', () => {
+  it('computes month bounds, including February and leap years', () => {
+    expect(monthRange('2026-12')).toEqual({ from: '2026-12-01', to: '2026-12-31' });
+    expect(monthRange('2028-02')).toEqual({ from: '2028-02-01', to: '2028-02-29' });
+    expect(monthRange('')).toEqual({});
+    expect(currentMonth(new Date(2026, 0, 5))).toBe('2026-01');
+  });
+
+  it('exports a French CSV with signed amounts and escaped labels', () => {
+    const csv = toCsv(ROWS).split('\n');
+    expect(csv[0]).toBe('Date;IBAN;Sens;Montant;Devise;Libellé;Virement');
+    expect(csv[1]).toContain(';Crédit;500,00;MAD;Salaire;t-2');
+    expect(csv[2]).toContain(';Débit;-120,50;MAD;"Loyer; décembre";t-1');
+  });
+});
+
 describe('Transactions (écran Relevés)', () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<Transactions>;
@@ -36,20 +52,6 @@ describe('Transactions (écran Relevés)', () => {
   }
 
   afterEach(() => http.verify());
-
-  it('computes month bounds, including February and leap years', () => {
-    expect(monthRange('2026-12')).toEqual({ from: '2026-12-01', to: '2026-12-31' });
-    expect(monthRange('2028-02')).toEqual({ from: '2028-02-01', to: '2028-02-29' });
-    expect(monthRange('')).toEqual({});
-    expect(currentMonth(new Date(2026, 0, 5))).toBe('2026-01');
-  });
-
-  it('exports a French CSV with signed amounts and escaped labels', () => {
-    const csv = toCsv(ROWS).split('\n');
-    expect(csv[0]).toBe('Date;IBAN;Sens;Montant;Devise;Libellé;Virement');
-    expect(csv[1]).toContain(';Crédit;500,00;MAD;Salaire;t-2');
-    expect(csv[2]).toContain(';Débit;-120,50;MAD;"Loyer; décembre";t-1');
-  });
 
   it('shows the client movements of the current month with totals', () => {
     setup(['CLIENT']);
