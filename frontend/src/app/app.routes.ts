@@ -50,19 +50,22 @@ export const routes: Routes = [
         title: 'Virements — SmartBank',
       },
       {
+        // Écran de transaction-service (Youssef) : mouvements par mois, export CSV ;
+        // conseillers : consultation d'un compte et job des relevés mensuels.
         path: 'transactions',
         canActivate: [roleGuard],
-        data: { roles: ['CLIENT'], label: 'Relevés', team: 'transaction-service (Youssef)' },
+        data: { roles: ['CLIENT', 'AGENT', 'ADMIN'], label: 'Relevés', team: 'transaction-service (Youssef)' },
         loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.Placeholder),
+          import('./features/transactions/transactions').then((m) => m.Transactions),
         title: 'Relevés — SmartBank',
       },
       {
+        // Écran de loan-service : simulateur et demandes du client ;
+        // conseillers : décision sur les demandes en attente.
         path: 'loans',
         canActivate: [roleGuard],
-        data: { roles: ['CLIENT'], label: 'Crédits', team: 'loan-service (Mohamed Amine)' },
-        loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.Placeholder),
+        data: { roles: ['CLIENT', 'AGENT', 'ADMIN'], label: 'Crédits', team: 'loan-service (Mohamed Amine)' },
+        loadComponent: () => import('./features/loans/loans').then((m) => m.Loans),
         title: 'Crédits — SmartBank',
       },
       {

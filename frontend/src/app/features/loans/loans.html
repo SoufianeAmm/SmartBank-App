@@ -1,0 +1,146 @@
+<section class="page">
+  <h1>Crédits</h1>
+  <p class="subtitle">
+    @if (staff) {
+      Étudiez les demandes de crédit des clients et rendez votre décision.
+    } @else {
+      Simulez votre crédit, puis déposez votre demande en un clic.
+    }
+  </p>
+
+  @if (!staff) {
+    <form class="panel form" [formGroup]="form" (ngSubmit)="simulate()" novalidate>
+      <h2>Simulateur</h2>
+      <div class="field-row">
+        <div class="field">
+          <label for="amount">Montant souhaité (MAD)</label>
+          <input id="amount" type="number" formControlName="amount" min="1000" step="100" inputmode="decimal" />
+          @if (invalid('amount')) {
+            <span class="field-error">Entre 1 000 et 5 000 000 MAD.</span>
+          }
+        </div>
+        <div class="field">
+          <label for="durationMonths">Durée (mois)</label>
+          <input id="durationMonths" type="number" formControlName="durationMonths" min="6" [max]="maxDuration" step="1" />
+          @if (invalid('durationMonths')) {
+            <span class="field-error">Entre 6 et {{ maxDuration }} mois.</span>
+          }
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="monthlyIncome">Revenu mensuel net (MAD)</label>
+          <input id="monthlyIncome" type="number" formControlName="monthlyIncome" min="1" inputmode="decimal" />
+          @if (invalid('monthlyIncome')) {
+            <span class="field-error">Indiquez votre revenu mensuel.</span>
+          }
+        </div>
+        <div class="field">
+          <label for="existingMonthlyDebt">Mensualités en cours (MAD)</label>
+          <input id="existingMonthlyDebt" type="number" formControlName="existingMonthlyDebt" min="0" inputmode="decimal" />
+          @if (invalid('existingMonthlyDebt')) {
+            <span class="field-error">0 si vous n'avez aucun crédit en cours.</span>
+          }
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-dark" [disabled]="busy">Simuler</button>
+        @if (simulation) {
+          <button type="button" class="btn btn-primary" [disabled]="busy" (click)="apply()">Déposer ma demande</button>
+        }
+      </div>
+
+      @if (simulation; as s) {
+        <div class="result">
+          <div><span>Mensualité</span><strong>{{ money(s.monthlyPayment) }} MAD</strong></div>
+          <div><span>Coût des intérêts</span><strong>{{ money(s.totalInterest) }} MAD</strong></div>
+          <div>
+            <span>Taux d'endettement</span>
+            <strong [class.over]="!s.withinConfiguredRatio">{{ money(s.debtRatio) }} %</strong>
+          </div>
+        </div>
+        <p [class]="s.withinConfiguredRatio ? 'notice' : 'notice notice-error'">
+          @if (s.withinConfiguredRatio) {
+            Votre endettement reste sous le seuil de {{ maxRatio }} % : votre dossier est recevable.
+          } @else {
+            Au-delà de {{ maxRatio }} % d'endettement, la demande a peu de chances d'être acceptée.
+            Essayez une durée plus longue ou un montant plus faible.
+          }
+        </p>
+      }
+      @if (notice) {
+        <p [class]="notice.ok ? 'notice' : 'notice notice-error'" role="status">{{ notice.message }}</p>
+      }
+    </form>
+  }
+
+  <h2 class="list-title">{{ staff ? 'Demandes des clients' : 'Mes demandes' }}</h2>
+
+  @if (loading) {
+    <p class="empty">Chargement…</p>
+  } @else if (listError) {
+    <p class="error">{{ listError }}</p>
+  } @else if (loans.length === 0) {
+    <p class="empty">Aucune demande de crédit pour le moment.</p>
+  } @else {
+    <ul class="panel loan-list">
+      @for (loan of loans; track loan.id) {
+        <li>
+          <div class="loan-main">
+            <span [class]="statusClass(loan.status)">{{ statusLabel(loan.status) }}</span>
+            <span class="loan-title">
+              Demande n° {{ loan.id }}
+              @if (staff) {
+                · client n° {{ loan.customerId }}
+              }
+            </span>
+            <strong class="loan-amount">{{ money(loan.amount) }} MAD</strong>
+          </div>
+          <div class="loan-meta">
+            <span>{{ loan.durationMonths }} mois</span>
+            <span>Mensualité {{ money(loan.monthlyPayment) }} MAD</span>
+            <span [class.over]="overRatio(loan)">Endettement {{ ratio(loan) }} %</span>
+            @if (staff) {
+              <span>Revenu {{ money(loan.monthlyIncome) }} MAD</span>
+            }
+            <time>Déposée le {{ loan.createdAt | date: 'dd/MM/yyyy' }}</time>
+          </div>
+          @if (loan.decidedAt) {
+            <p class="loan-decision">
+              Décision du {{ loan.decidedAt | date: 'dd/MM/yyyy' }}{{ loan.decisionReason ? ' : ' + loan.decisionReason : '' }}
+            </p>
+          }
+          @if (staff && loan.status === 'PENDING') {
+            <div class="decide">
+              <input
+                type="text"
+                maxlength="500"
+                placeholder="Motif (obligatoire pour un refus)"
+                [attr.aria-label]="'Motif pour la demande ' + loan.id"
+                [value]="reasons[loan.id] ?? ''"
+                (input)="setReason(loan.id, $event)"
+              />
+              <button type="button" class="btn btn-primary btn-small" [disabled]="deciding === loan.id" (click)="decide(loan, true)">
+                Accepter
+              </button>
+              <button type="button" class="btn btn-small" [disabled]="deciding === loan.id" (click)="decide(loan, false)">
+                Refuser
+              </button>
+            </div>
+            @if (decisionError[loan.id]) {
+              <span class="field-error">{{ decisionError[loan.id] }}</span>
+            }
+          }
+        </li>
+      }
+    </ul>
+
+    @if (totalPages > 1) {
+      <div class="pagination">
+        <button type="button" class="btn" [disabled]="pageNumber === 0" (click)="previous()">Précédent</button>
+        <span>Page {{ pageNumber + 1 }} / {{ totalPages }}</span>
+        <button type="button" class="btn" [disabled]="pageNumber >= totalPages - 1" (click)="next()">Suivant</button>
+      </div>
+    }
+  }
+</section>
