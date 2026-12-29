@@ -128,3 +128,67 @@ export interface TransferProblem extends ApiError {
   transferId?: string;
   transferStatus?: TransferStatus;
 }
+
+/** Sens d'un mouvement enregistré par transaction-service. */
+export type TransactionDirection = 'DEBIT' | 'CREDIT';
+
+/** Mouvement d'un compte (transaction-service : GET /api/transactions/me et ?iban=). */
+export interface Transaction {
+  id: number;
+  transferId: string;
+  iban: string;
+  direction: TransactionDirection;
+  amount: number;
+  currency: string;
+  label?: string | null;
+  occurredAt: string;
+}
+
+/** 202 de POST /api/statements/monthly (job Spring Batch des relevés mensuels). */
+export interface StatementJob {
+  jobExecutionId: number;
+  status: string;
+  period: string;
+}
+
+/** États d'une demande de crédit (LoanStatus côté Java). */
+export type LoanStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+/** Corps de POST /api/loans/simulate et POST /api/loans. */
+export interface LoanSimulationRequest {
+  amount: number;
+  durationMonths: number;
+  monthlyIncome: number;
+  existingMonthlyDebt: number;
+}
+
+/** Résultat de la simulation (mensualité, coût du crédit, taux d'endettement en %). */
+export interface LoanSimulation {
+  amount: number;
+  durationMonths: number;
+  monthlyPayment: number;
+  totalInterest: number;
+  debtRatio: number;
+  withinConfiguredRatio: boolean;
+}
+
+/** Demande de crédit (POST /api/loans, GET /api/loans/me, GET /api/loans). */
+export interface Loan {
+  id: number;
+  customerId: number;
+  amount: number;
+  durationMonths: number;
+  monthlyIncome: number;
+  existingMonthlyDebt: number;
+  monthlyPayment: number;
+  status: LoanStatus;
+  decisionReason?: string | null;
+  createdAt: string;
+  decidedAt?: string | null;
+}
+
+/** Corps de POST /api/loans/{id}/decision (AGENT / ADMIN). */
+export interface LoanDecision {
+  approved: boolean;
+  reason?: string;
+}

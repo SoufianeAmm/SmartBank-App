@@ -1,0 +1,111 @@
+<section class="page">
+  <h1>Relevés</h1>
+  <p class="subtitle">
+    @if (staff) {
+      Consultez les mouvements d'un compte et générez les relevés mensuels des clients.
+    } @else {
+      Les mouvements de vos comptes, mois par mois.
+    }
+  </p>
+
+  <form class="panel filters" [formGroup]="filters" (ngSubmit)="load()" novalidate>
+    @if (staff) {
+      <div class="field">
+        <label for="iban">IBAN du compte</label>
+        <input id="iban" type="text" class="mono" formControlName="iban" placeholder="MA00 0000 …" autocomplete="off" />
+        @if (invalid('iban')) {
+          <span class="field-error">IBAN invalide : « MA » suivi de 26 chiffres.</span>
+        }
+      </div>
+    } @else {
+      <div class="field">
+        <label for="iban">Compte</label>
+        <select id="iban" formControlName="iban" (change)="load()">
+          <option value="">Tous mes comptes</option>
+          @for (account of accounts; track account.iban) {
+            <option [value]="account.iban">{{ accountLabel(account) }}</option>
+          }
+        </select>
+      </div>
+    }
+    <div class="field month">
+      <label for="month">Mois <span class="optional">(vide = tout)</span></label>
+      <input id="month" type="month" formControlName="month" (change)="staff || load()" />
+    </div>
+    @if (staff) {
+      <button type="submit" class="btn btn-primary">Rechercher</button>
+    }
+  </form>
+
+  @if (searched) {
+    @if (loading) {
+      <p class="empty">Chargement…</p>
+    } @else if (error) {
+      <p class="error">{{ error }}</p>
+    } @else {
+      <div class="totals">
+        <div class="panel"><span>Entrées</span><strong class="credit">+ {{ money(totalCredit) }} MAD</strong></div>
+        <div class="panel"><span>Sorties</span><strong class="debit">− {{ money(totalDebit) }} MAD</strong></div>
+        <div class="panel"><span>Solde de la période</span><strong>{{ money(totalCredit - totalDebit) }} MAD</strong></div>
+      </div>
+
+      <div class="list-head">
+        <h2>{{ rows.length }} mouvement{{ rows.length > 1 ? 's' : '' }}</h2>
+        @if (rows.length > 0) {
+          <button type="button" class="btn btn-outline btn-small" (click)="download()">Télécharger (CSV)</button>
+        }
+      </div>
+
+      @if (rows.length === 0) {
+        <p class="empty">Aucun mouvement sur cette période.</p>
+      } @else {
+        <ul class="panel tx-list">
+          @for (t of rows; track t.id) {
+            <li>
+              <span [class]="'tag ' + (t.direction === 'CREDIT' ? 'tag-success' : 'tag-alert')">
+                {{ t.direction === 'CREDIT' ? 'Crédit' : 'Débit' }}
+              </span>
+              <span class="tx-main">
+                <span class="tx-label">{{ t.label || 'Virement' }}</span>
+                <span class="tx-meta">
+                  <time>{{ t.occurredAt | date: 'dd/MM/yyyy HH:mm' }}</time>
+                  @if (showIban) {
+                    <span class="mono">{{ iban(t.iban) }}</span>
+                  }
+                </span>
+              </span>
+              <strong [class]="'tx-amount ' + (t.direction === 'CREDIT' ? 'credit' : 'debit')">
+                {{ t.direction === 'CREDIT' ? '+' : '−' }} {{ money(t.amount) }} {{ t.currency }}
+              </strong>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+
+  @if (staff) {
+    <form class="panel batch" [formGroup]="batchForm" (ngSubmit)="generate()" novalidate>
+      <h2>Relevés mensuels</h2>
+      <p class="hint">
+        Lance le job Spring Batch : un relevé CSV par compte ayant eu des mouvements dans le mois,
+        puis une notification à chaque client.
+      </p>
+      <div class="batch-row">
+        <div class="field month">
+          <label for="period">Mois</label>
+          <input id="period" type="month" formControlName="period" />
+          @if (invalid('period')) {
+            <span class="field-error">Choisissez un mois.</span>
+          }
+        </div>
+        <button type="submit" class="btn btn-primary" [disabled]="batchRunning">
+          {{ batchRunning ? 'Génération…' : 'Générer les relevés' }}
+        </button>
+      </div>
+      @if (batchResult) {
+        <p [class]="batchResult.ok ? 'notice' : 'notice notice-error'" role="status">{{ batchResult.message }}</p>
+      }
+    </form>
+  }
+</section>

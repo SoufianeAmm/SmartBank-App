@@ -33,8 +33,8 @@ export class Shell {
     { path: '/', label: 'Tableau de bord', roles: [] },
     { path: 'accounts', label: 'Mes comptes', roles: ['CLIENT'] },
     { path: 'transfers', label: 'Virements', roles: ['CLIENT'] },
-    { path: 'transactions', label: 'Relevés', roles: ['CLIENT'] },
-    { path: 'loans', label: 'Crédits', roles: ['CLIENT'] },
+    { path: 'transactions', label: 'Relevés', roles: ['CLIENT', 'AGENT', 'ADMIN'] },
+    { path: 'loans', label: 'Crédits', roles: ['CLIENT', 'AGENT', 'ADMIN'] },
     { path: 'customers', label: 'Clients', roles: ['AGENT', 'ADMIN'] },
     { path: 'notifications', label: 'Notifications', roles: [] },
   ];
