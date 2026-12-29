@@ -48,6 +48,15 @@ class NotificationRepositoryIntegrationTest {
     }
 
     @Test
+    void savesNotificationWithoutExplicitDate_andStampsInsertionTime() {
+        Instant before = Instant.now().minusSeconds(1);
+
+        Notification saved = repository.saveAndFlush(notification(7L, null, false, null));
+
+        assertThat(saved.getOccurredAt()).isNotNull().isAfter(before);
+    }
+
+    @Test
     void findsNotificationsByCustomerIdOrByIban_orderedByMostRecentFirst() {
         Instant base = Instant.parse("2026-12-16T10:00:00Z");
         Notification byCustomer = notification(7L, null, false, base);            // la plus ancienne

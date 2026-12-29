@@ -1,5 +1,6 @@
 package com.smartbank.notification.service;
 
+import java.time.Instant;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -62,6 +63,8 @@ public class NotificationService {
         notification.setReference(command.reference());
         notification.setEmailSent(false);
         notification.setRead(false);
+        // Date d'arrivée de la notification : colonne NOT NULL, utilisée pour le tri et dans l'email.
+        notification.setOccurredAt(Instant.now());
 
         Notification saved = repository.save(notification);
         if (saved.getEmail() != null && !saved.getEmail().isBlank()) {

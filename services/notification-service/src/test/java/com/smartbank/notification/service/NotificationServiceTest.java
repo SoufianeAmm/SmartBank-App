@@ -91,6 +91,8 @@ class NotificationServiceTest {
         assertThat(response.type()).isEqualTo(NotificationType.WELCOME);
         assertThat(response.emailSent()).isTrue();
         assertThat(response.read()).isFalse();
+        // La colonne occurred_at est NOT NULL : sans date, l'insertion échouait en base.
+        assertThat(response.occurredAt()).isNotNull();
         verify(mailer).send(any(Notification.class));
     }
 
