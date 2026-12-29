@@ -10,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 /**
@@ -68,6 +69,14 @@ public class Notification {
 
     @Column(nullable = false, updatable = false)
     private Instant occurredAt;
+
+    /** Filet de sécurité : une notification enregistrée sans date reçoit l'instant de l'insertion. */
+    @PrePersist
+    void onCreate() {
+        if (occurredAt == null) {
+            occurredAt = Instant.now();
+        }
+    }
 
     public Long getId() {
         return id;
